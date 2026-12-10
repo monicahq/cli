@@ -66,10 +66,10 @@
 
 ## Phase 7: User Story 5, agents and scripts (P2)
 
-- [ ] T045 [US5] Binary test running every command with `--no-interaction --json` and no terminal, parsing stdout, in tests/non_interactive.rs
-- [ ] T046 [P] [US5] Binary test of `--all` over 10,000 records served by `wiremock`, memory flat, in tests/paging.rs
-- [ ] T047 [P] [US5] Scan of stdout, stderr and the configuration directory for the test key across the suite, in tests/secrets.rs
-- [ ] T048 [US5] Write SKILL.md covering every topic of spec FR-018 and the advice to use a key dedicated to the CLI (research R16), in SKILL.md
+- [X] T045 [US5] Binary test running every command with `--no-interaction --json` and no terminal, parsing stdout, in tests/non_interactive.rs
+- [X] T046 [P] [US5] Binary test of `--all` over 10,000 records served by `wiremock`, memory flat, in tests/paging.rs
+- [X] T047 [P] [US5] Scan of stdout, stderr and the configuration directory for the test key across the suite, in tests/secrets.rs
+- [X] T048 [US5] Write SKILL.md covering every topic of spec FR-018 and the advice to use a key dedicated to the CLI (research R16), in SKILL.md
 
 ## Phase 8: Polish and distribution
 
