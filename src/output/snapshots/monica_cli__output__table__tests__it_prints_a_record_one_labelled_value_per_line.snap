@@ -1,0 +1,8 @@
+---
+source: src/output/table.rs
+assertion_line: 125
+expression: "labelled(&record, &COLUMNS, false)"
+---
+Name      Dunder Mifflin
+Contacts  12
+Default

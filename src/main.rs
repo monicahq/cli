@@ -5,11 +5,6 @@
 
 use std::process::ExitCode;
 
-use clap::Parser;
-use monica_cli::cli::Arguments;
-
 fn main() -> ExitCode {
-    Arguments::parse();
-
-    ExitCode::SUCCESS
+    monica_cli::run()
 }

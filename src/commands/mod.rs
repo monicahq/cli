@@ -1,0 +1,110 @@
+// SPDX-FileCopyrightText: 2016-2026 Monica Team and contributors <https://github.com/monicahq/monica/graphs/contributors>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! One module per command: build the request, call the client, hand the answer to the output.
+
+mod auth;
+mod profiles;
+mod vaults;
+
+use serde_json::Value;
+
+use crate::api::{self, LARGEST_PAGE, Paging, has_more_pages};
+use crate::cli::{Arguments, Command, Context, Environment};
+use crate::error::Error;
+use crate::output::{Column, Output, messages};
+
+/// Runs the command the arguments name.
+pub(crate) fn run(
+    arguments: Arguments,
+    environment: Environment,
+    output: &mut Output,
+) -> Result<(), Error> {
+    let context = Context::load(arguments.global, environment)?;
+
+    match arguments.command {
+        Command::Auth(command) => auth::run(command, context, output),
+        Command::Profiles(command) => profiles::run(command, context, output),
+        Command::Vaults(command) => vaults::run(command, context, output),
+    }
+}
+
+/// Runs the network part of a command, ending it with exit code 130 on Ctrl+C.
+pub(crate) fn block_on<T>(work: impl Future<Output = Result<T, Error>>) -> Result<T, Error> {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(Error::Runtime)?;
+
+    runtime.block_on(async {
+        tokio::select! {
+            result = work => result,
+            _ = tokio::signal::ctrl_c() => Err(Error::Interrupted),
+        }
+    })
+}
+
+/// Prints a paged list: one page as the API answered it, or every page with `--all`, as they arrive.
+pub(crate) async fn list(
+    output: &mut Output,
+    paging: Paging,
+    columns: &[Column],
+    mut fetch: impl AsyncFnMut(u32, Option<u32>) -> Result<Value, api::Error>,
+) -> Result<(), Error> {
+    let json = output.mode().json;
+    let mut page = paging.page.unwrap_or(1);
+
+    if !paging.all {
+        let body = fetch(page, paging.limit).await?;
+        if json {
+            output.document(&body)?;
+            return Ok(());
+        }
+        let records = records(&body);
+        if records.is_empty() {
+            output.confirm(messages::NOTHING_FOUND);
+        }
+        output.table(records, columns, true)?;
+
+        return Ok(());
+    }
+
+    let limit = paging.limit.or(Some(LARGEST_PAGE));
+    let mut printed = 0;
+    if json {
+        output.begin_array()?;
+    }
+    loop {
+        let body = fetch(page, limit).await?;
+        let records = records(&body);
+        for record in records {
+            if json {
+                output.array_item(record)?;
+            }
+        }
+        if !json {
+            output.table(records, columns, printed == 0)?;
+        }
+        printed += records.len();
+        output.flush()?;
+
+        if !has_more_pages(&body, page) {
+            break;
+        }
+        page += 1;
+    }
+    if json {
+        output.end_array()?;
+    } else if printed == 0 {
+        output.confirm(messages::NOTHING_FOUND);
+    }
+
+    Ok(())
+}
+
+/// The records of a list answer.
+fn records(body: &Value) -> &[Value] {
+    body.get("data")
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice)
+}

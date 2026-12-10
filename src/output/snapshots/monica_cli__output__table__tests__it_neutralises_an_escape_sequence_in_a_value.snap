@@ -1,0 +1,7 @@
+---
+source: src/output/table.rs
+assertion_line: 118
+expression: "table(&records, &COLUMNS, 80, true)"
+---
+Name                    Contacts  Default
+\u{1B}]0;Scranton\u{7}

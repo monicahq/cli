@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2016-2026 Monica Team and contributors <https://github.com/monicahq/monica/graphs/contributors>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Every sentence the CLI shows to a person, in one place, so translating it is filling this file.
+
+pub(crate) const NOT_SIGNED_IN: &str =
+    "You are not signed in. Run monica auth login, or set MONICA_URL and MONICA_API_KEY.";
+pub(crate) const KEY_REFUSED: &str = "The API key was refused. Create a new one in Monica, under Security, then run monica auth login.";
+pub(crate) const PERMISSION_DENIED: &str = "This API key is not allowed to do that.";
+pub(crate) const NOT_FOUND: &str = "Nothing was found at that address. Check the identifier and the vault, which may belong to another account.";
+pub(crate) const VALIDATION_FAILED: &str = "Monica refused the request:";
+pub(crate) const RATE_LIMITED: &str =
+    "Monica received too many requests from this key. Wait a minute, then try again.";
+pub(crate) const BODY_TOO_LARGE: &str =
+    "The answer from Monica is larger than 32 MiB, so it was not read.";
+pub(crate) const NETWORK_TIMEOUT: &str = "the request took too long";
+pub(crate) const NETWORK_CONNECTION: &str = "the connection failed";
+pub(crate) const UNREADABLE_ANSWER: &str = "The answer from Monica could not be read as JSON. Check that the URL points at a Monica instance.";
+pub(crate) const NO_VAULT: &str =
+    "No vault is selected. Pass --vault, set MONICA_VAULT, or run monica vaults use <id>.";
+pub(crate) const NO_TERMINAL_FOR_LOGIN: &str = "Signing in needs a terminal to ask for the key. Without one, set MONICA_URL and MONICA_API_KEY instead.";
+pub(crate) const KEYCHAIN_UNAVAILABLE: &str = "The keychain of this system cannot be reached, so the key cannot be stored. Set MONICA_API_KEY instead.";
+pub(crate) const CONFIGURATION_UNREADABLE: &str = "The configuration file could not be read:";
+pub(crate) const CONFIGURATION_UNWRITABLE: &str = "The configuration file could not be written:";
+pub(crate) const NO_CONFIGURATION_DIRECTORY: &str =
+    "No configuration directory was found for this user. Set MONICA_CONFIG_DIR.";
+pub(crate) const PROMPT_CLOUD_OR_SELF_HOSTED: &str = "Where is your Monica?";
+pub(crate) const CHOICE_CLOUD: &str = "Monica Cloud (my.monicahq.com)";
+pub(crate) const CHOICE_SELF_HOSTED: &str = "Self hosted";
+pub(crate) const PROMPT_URL: &str = "Address of your Monica";
+pub(crate) const PROMPT_KEY: &str = "API key (it will not be shown)";
+pub(crate) const PROMPT_FAILED: &str = "The question could not be asked in this terminal.";
+pub(crate) const SIGNED_OUT: &str = "Signed out. The key was removed from this computer and still works in Monica, where you can revoke it.";
+pub(crate) const NOTHING_TO_SIGN_OUT: &str = "No key is stored for this profile.";
+pub(crate) const RUNTIME_FAILED: &str = "The CLI could not start its network runtime.";
+pub(crate) const UNEXPECTED_PANIC: &str = "The CLI stopped because of a bug. Please report it with the command you ran, without its data.";
+pub(crate) const LABEL_PROFILE: &str = "Profile";
+pub(crate) const LABEL_INSTANCE: &str = "Instance";
+pub(crate) const LABEL_VAULT: &str = "Vault";
+pub(crate) const LABEL_NAME: &str = "Name";
+pub(crate) const LABEL_EMAIL: &str = "Email";
+pub(crate) const LABEL_KEY_SOURCE: &str = "Key";
+pub(crate) const LABEL_ACTIVE: &str = "Active";
+pub(crate) const LABEL_ID: &str = "Id";
+pub(crate) const LABEL_DESCRIPTION: &str = "Description";
+pub(crate) const LABEL_CONTACTS: &str = "Contacts";
+pub(crate) const LABEL_DEFAULT: &str = "Default";
+pub(crate) const LABEL_LINK: &str = "Link";
+pub(crate) const KEY_FROM_ENVIRONMENT: &str = "from MONICA_API_KEY";
+pub(crate) const KEY_FROM_KEYCHAIN: &str = "from the keychain";
+pub(crate) const NONE: &str = "none";
+pub(crate) const YES: &str = "yes";
+pub(crate) const NO: &str = "no";
+pub(crate) const NO_PROFILES: &str = "No profile yet. Run monica auth login.";
+pub(crate) const NOTHING_FOUND: &str = "Nothing found.";
+
+/// The sentence for a server error, naming the request so it can be found in Monica.
+pub(crate) fn server_failed(status: u16, request: Option<&str>) -> String {
+    match request {
+        Some(request) => format!(
+            "Monica answered with an error ({status}). The request is {request} in Monica's integration activity."
+        ),
+        None => format!("Monica answered with an error ({status})."),
+    }
+}
+
+/// The sentence for a refusal the CLI has no specific wording for.
+pub(crate) fn request_refused(status: u16) -> String {
+    format!("Monica refused the request ({status}).")
+}
+
+/// The sentence for a redirect, which is never followed.
+pub(crate) fn redirected(location: &str) -> String {
+    format!(
+        "Monica answered with a redirect to {location}, which the CLI does not follow. Check the address of the instance."
+    )
+}
+
+/// The sentence for a request that never got an answer.
+pub(crate) fn network_failed(reason: &str) -> String {
+    format!("Monica could not be reached: {reason}.")
+}
+
+/// The sentence for an instance address that is not accepted.
+pub(crate) fn invalid_url(url: &str, reason: &str) -> String {
+    format!("The address {url} cannot be used: {reason}.")
+}
+
+/// The sentence for a profile name that is not accepted.
+pub(crate) fn invalid_profile_name(name: &str) -> String {
+    format!(
+        "The profile name {name} cannot be used. Use 1 to 32 lowercase letters, digits, - or _."
+    )
+}
+
+/// The sentence for a profile that does not exist.
+pub(crate) fn unknown_profile(name: &str) -> String {
+    format!("There is no profile named {name}. Run monica profiles list.")
+}
+
+/// The sentence for a configuration path others can write to.
+pub(crate) fn configuration_too_open(path: &str) -> String {
+    format!(
+        "{path} can be changed by other users, so it is not read. Run chmod go-w on it, then try again."
+    )
+}
+
+/// The sentence for a keychain failure.
+pub(crate) fn keychain_failed(reason: &str) -> String {
+    format!("The keychain refused the operation: {reason}.")
+}
+
+/// The sentence confirming a sign in.
+pub(crate) fn signed_in(name: &str, instance: &str, profile: &str) -> String {
+    format!("Signed in to {instance} as {name}, in the profile {profile}.")
+}
+
+/// The sentence confirming the active profile changed.
+pub(crate) fn profile_switched(name: &str) -> String {
+    format!("The active profile is now {name}.")
+}
+
+/// The sentence confirming the default vault changed.
+pub(crate) fn vault_selected(name: &str, profile: &str) -> String {
+    format!("The vault {name} is now the default of the profile {profile}.")
+}
+
+/// The diagnostic line `--verbose` prints for each request.
+pub(crate) fn request_trace(
+    method: &str,
+    path: &str,
+    status: u16,
+    milliseconds: u128,
+    request: Option<&str>,
+) -> String {
+    match request {
+        Some(request) => format!("{method} {path} {status} {milliseconds} ms, request {request}"),
+        None => format!("{method} {path} {status} {milliseconds} ms"),
+    }
+}
+
+/// The sentence for a failure to write the output.
+pub(crate) fn output_failed(reason: &str) -> String {
+    format!("The output could not be written: {reason}.")
+}
