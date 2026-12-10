@@ -82,15 +82,40 @@ API accepts them.
 Rationale: Monica's rule is that nothing changes under anybody's feet. A terminal makes destruction
 one keystroke away, so the warning matters more here, not less.
 
-### VII. Secrets Stay Secret
+### VII. Security and Privacy First (NON-NEGOTIABLE)
 
-An API key is stored in the operating system keychain, never in a plain file, a log, an error
-message, a snapshot or a command line argument that ends up in shell history. `MONICA_API_KEY` is
-accepted for CI. `--verbose` output redacts the `Authorization` header. TLS is always verified;
-there is no option to turn it off.
+The CLI reaches somebody's whole personal directory: the people they know, their family, their
+health, their addresses. Every design choice assumes the machine is shared, the terminal is
+recorded, the network is hostile and the API answer is untrusted. When security and any other
+principle disagree, security wins.
 
-Rationale: the key reaches somebody's whole personal directory. Every place it is written is a
-place it leaks from.
+- **The key.** An API key lives in the operating system keychain and nowhere else: never in a file,
+  an argument, an environment dump, a log, an error, a snapshot or a test fixture. It is read from a
+  prompt that does not echo, or from `MONICA_API_KEY` for CI. If no keychain is available, the CLI
+  refuses to store the key rather than fall back to a file. In memory it is held in a type that
+  redacts itself in `Debug` and is zeroed when dropped. Signing out deletes it from the keychain.
+- **The network.** HTTPS only, certificates always verified, no option to turn either off. Plain
+  HTTP is accepted for `localhost`, `127.0.0.1` and `::1` only. Redirects are never followed, so
+  the key cannot be carried to another host. The CLI talks to the configured instance and to no
+  other host: no telemetry, no crash report, no update check, no analytics.
+- **Personal data at rest.** The CLI stores no personal data: no cache, no history, no offline
+  copy. The configuration holds an instance URL and a profile name, nothing else. A file the user
+  asks for (an export) is created with owner only permissions, written atomically, and never
+  overwrites an existing file without `--force`.
+- **Personal data in diagnostics.** No request body, response body, query string value or record
+  field is ever written to a diagnostic, including under `--verbose`, which shows method, path,
+  status and duration only.
+- **Untrusted output.** Every value from the API is data, never markup or a command. Control
+  characters and terminal escape sequences in it are neutralised before it reaches a terminal. Data
+  is never passed to a shell, and a link is opened only if it is an HTTPS URL of the configured
+  instance.
+- **The supply chain.** Dependencies come from crates.io only, through a committed `Cargo.lock`,
+  checked against RustSec on every pull request and every day. Release binaries are built in CI
+  only, from a tag, with checksums and build provenance.
+
+Rationale: a leak of this data is not recoverable. The user cannot rotate their friends' addresses
+or their mother's diagnosis the way they rotate a key, so the only acceptable number of copies of
+it outside Monica is zero.
 
 ### VIII. Safe Rust
 
@@ -178,11 +203,17 @@ Rationale: a specification nobody finishes reading governs nothing.
   `cargo test` (or `cargo nextest run`), `cargo deny check` and `reuse lint` all pass, and
   `--help` of every touched command has been read.
 - CI is the gate and runs all of the above on the three platforms. A red pipeline blocks merge.
+- A change touching the key, the HTTP client, the configuration, a file the CLI writes, the
+  rendering of API data or a dependency is security sensitive. Its pull request has a Security
+  section naming the threats considered and how each is handled, and `/security-review` has run on
+  it with every finding fixed or answered.
+- A vulnerability is reported privately, as `SECURITY.md` says, never in a public issue.
 - When an implementation is unclear, ask before writing code rather than guess.
 
 ## Governance
 
-This constitution supersedes other conventions in this repository. Where it conflicts with what
+This constitution supersedes other conventions in this repository. Within it, principle VII
+(security and privacy) prevails over every other principle. Where it conflicts with what
 the code does, that is a defect in one of the two, and the pull request that finds it says which
 and fixes it.
 
@@ -199,4 +230,4 @@ expanded guidance, PATCH for wording that changes no obligation.
 Compliance is reviewed at pull request time. A reviewer MUST be able to name the command module,
 its tests, and the API endpoint it calls.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.2.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

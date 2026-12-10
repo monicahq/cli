@@ -159,6 +159,88 @@ The CLI holds no business rule. Before you write a command, read the endpoint it
   versions where avoidable, and fails on any RustSec advisory. `cargo machete` finds unused ones.
 - Never add `openssl` or `native-tls`. TLS is rustls.
 
+## Security
+
+Principle VII of the constitution is non negotiable and wins over every other rule, including
+performance and simplicity. This is how it is applied. When a rule below and convenience disagree,
+the rule wins and you tell me what it cost.
+
+### The API key
+
+- Held as `secrecy::SecretString` from the moment it is read. `expose_secret()` is called in exactly
+  one place: where the `Authorization` header is built, and that header value is marked sensitive.
+  Never `format!`, `Display`, clone into a `String`, or serialize the key.
+- Read from a prompt that does not echo, or from `MONICA_API_KEY`. There is no `--api-key` flag and
+  there will never be one: arguments end up in shell history and in `ps`.
+- Stored with `keyring`, under the origin of the instance (`https://host:port`), not under the
+  profile name alone. Changing a profile's URL therefore never sends the old key to the new host.
+- No file backed keychain, no fallback. When the platform keychain is unavailable, fail and point at
+  `MONICA_API_KEY`.
+
+### The HTTP client
+
+- `redirect::Policy::none()`. A 3xx is an error naming the target, never followed.
+- HTTPS enforced in code, with an exception for loopback hosts only. An instance URL with user
+  information, a fragment or a scheme other than `https` (or `http` on loopback) is refused when it
+  is saved, not when it is used.
+- rustls, with the platform's certificate store so a self hosted instance behind a company CA works.
+  Never `danger_accept_invalid_certs`, `danger_accept_invalid_hostnames` or a custom verifier.
+- Response bodies are capped (32 MiB) and every request has a timeout, so a hostile or broken
+  server cannot exhaust memory or hang the process.
+- `reqwest::Error` prints the URL, query included. Strip it with `without_url()` before it reaches
+  any message.
+
+### Personal data
+
+- Nothing from a response is written anywhere except stdout, or a file the user named. No cache, no
+  temporary file left behind, no history.
+- `--verbose` prints method, path, status and duration. Never a body, a header value, or a query
+  string value (search terms are personal data).
+- The panic hook prints a fixed sentence and the source location, never the payload, which may
+  carry data.
+- A file the user asks for: `tempfile::NamedTempFile::new_in` the target's directory (owner only by
+  default), then `persist_noclobber`. `--force` is the only way to replace an existing file.
+- The configuration directory is created 0700 and the file 0600. On Unix, the CLI refuses to read a
+  configuration file or directory that a group or other users can write: whoever edits it chooses
+  where the key is sent.
+
+### Output of untrusted data
+
+- In human output, every string from the API passes through one sanitizer before it is written:
+  C0 and C1 control characters (except newline and tab in multi line fields), `ESC` sequences, and
+  bidirectional overrides (U+202A to U+202E, U+2066 to U+2069) are replaced by a visible escape.
+  A contact named `\x1b]0;Scranton\x07` must print as text, not retitle the terminal.
+- JSON written to a terminal escapes U+0080 to U+009F and the bidirectional controls as `\uXXXX`,
+  which is still valid JSON. JSON written to a pipe is left as serde writes it.
+- `std::process::Command` is never called with data from the API. Opening `links.web` goes through
+  one function that checks the URL is HTTPS on the configured instance's origin.
+- Shell completion is static. It never calls the API.
+
+### Supply chain
+
+- `deny.toml`: crates.io only (`unknown-registry` and `unknown-git` denied), yanked crates denied,
+  every RustSec advisory denied, licences limited to an allow list compatible with AGPL-3.0-or-later.
+- Before adding a crate, read its `build.rs` and any procedural macro it ships, check its download
+  count, maintainers and last release, and report how many transitive crates it adds (`cargo tree`).
+  Prefer a crate with no build script.
+- Release binaries are built with `cargo auditable`, so the dependency list ships inside the binary.
+- GitHub Actions are pinned by full commit SHA, workflows default to `permissions: contents: read`,
+  `actions/checkout` runs with `persist-credentials: false`, and `pull_request_target` is never used.
+  Releases carry checksums and a build provenance attestation. A scheduled workflow runs
+  `cargo deny check advisories` daily.
+
+### Proving it
+
+Each rule above has a test, and these exist before the first command ships:
+
+- A canary key (`sk-canary-dunder-mifflin`) is configured for the whole integration suite, and a test
+  runs every command, success and failure, asserting the canary appears in no stdout, stderr or
+  snapshot.
+- A redirect, a plain HTTP URL, a URL with user information and an oversized body are each refused.
+- A contact name carrying escape sequences and bidirectional overrides renders neutralised.
+- A configuration file writable by others is refused. A file the CLI writes is 0600.
+- After a profile's URL changes, the request to the new host carries no `Authorization` header.
+
 ## Testing
 
 The layers and what each owns are in the constitution, principle IV. How to write them:
@@ -249,6 +331,9 @@ cargo deny check
 cargo machete
 uvx --from 'reuse[charset-normalizer]' reuse lint
 ```
+
+A change that is security sensitive (constitution, Development Workflow) also gets `/security-review`,
+with every finding fixed or answered in the pull request's Security section.
 
 Then, for every command the change touches: read its `--help`, run it once against the mock with
 and without `--json`, and once piped into `head`. Say in **Changed** which of these you ran and
