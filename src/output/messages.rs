@@ -144,3 +144,38 @@ pub(crate) fn request_trace(
 pub(crate) fn output_failed(reason: &str) -> String {
     format!("The output could not be written: {reason}.")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_names_what_failed_in_every_sentence() {
+        assert!(request_refused(418).contains("418"));
+        assert!(network_failed("the connection failed").contains("the connection failed"));
+        assert!(invalid_url("http://sabre.example", "only https").contains("http://sabre.example"));
+        assert!(invalid_url("http://sabre.example", "only https").contains("only https"));
+        assert!(invalid_profile_name("Michael Scott").contains("Michael Scott"));
+        assert!(keychain_failed("locked").contains("locked"));
+        assert!(profile_switched("work").contains("work"));
+        assert!(output_failed("No space left").contains("No space left"));
+    }
+
+    #[test]
+    fn it_names_the_user_the_instance_and_the_profile_after_signing_in() {
+        let sentence = signed_in("Michael Scott", "https://monica.dundermifflin.com", "work");
+
+        assert!(sentence.contains("Michael Scott"));
+        assert!(sentence.contains("https://monica.dundermifflin.com"));
+        assert!(sentence.contains("work"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn it_names_the_path_others_can_write_to() {
+        assert!(
+            configuration_too_open("/home/dwight/.config/monica")
+                .contains("/home/dwight/.config/monica")
+        );
+    }
+}

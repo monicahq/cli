@@ -120,6 +120,13 @@ mod tests {
     }
 
     #[test]
+    fn it_draws_a_table_exactly_as_wide_as_the_terminal() {
+        let drawn = table(&vaults(), &COLUMNS, 33, true);
+
+        assert!(drawn.starts_with("Name            Contacts  Default"));
+    }
+
+    #[test]
     fn it_leaves_out_the_header_of_a_following_page() {
         insta::assert_snapshot!(table(&vaults(), &COLUMNS, 80, false));
     }

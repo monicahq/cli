@@ -189,6 +189,15 @@ mod tests {
         server
     }
 
+    #[test]
+    fn it_ends_with_130_when_a_question_is_interrupted() {
+        let interrupted = dialoguer::Error::IO(io::Error::from(io::ErrorKind::Interrupted));
+        let broken = dialoguer::Error::IO(io::Error::from(io::ErrorKind::BrokenPipe));
+
+        assert_eq!(prompt_error(interrupted).exit_code(), 130);
+        assert_eq!(prompt_error(broken).exit_code(), 1);
+    }
+
     #[tokio::test]
     async fn it_stores_the_key_and_the_profile_once_monica_accepts_the_key() {
         let server = monica(200).await;

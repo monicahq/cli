@@ -92,6 +92,7 @@ async fn it_prints_an_empty_array_when_there_is_nothing_to_list() {
                 json!({"data": [], "meta": {"page": 1, "per_page": 100, "total": 0}}),
             ),
         )
+        .up_to_n_times(1)
         .mount(&monica.server)
         .await;
 
@@ -314,6 +315,7 @@ async fn it_prints_every_page_under_one_header() {
         .unwrap();
 
     let printed = String::from_utf8_lossy(&output.stdout);
+    assert!(printed.starts_with("Id"));
     assert_eq!(printed.matches("Name").count(), 1);
     assert!(printed.contains("Dunder Mifflin"));
     assert!(printed.contains("Schrute Farms"));
@@ -329,6 +331,7 @@ async fn it_says_nothing_was_found_after_reading_every_page() {
                 json!({"data": [], "meta": {"page": 1, "per_page": 100, "total": 0}}),
             ),
         )
+        .up_to_n_times(1)
         .mount(&monica.server)
         .await;
 
