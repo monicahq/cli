@@ -81,6 +81,11 @@ mod tests {
     }
 
     #[test]
+    fn it_reads_at_most_32_mebibytes() {
+        assert_eq!(INPUT_LIMIT, 33_554_432);
+    }
+
+    #[test]
     fn it_refuses_a_document_larger_than_32_mebibytes() {
         let size = usize::try_from(INPUT_LIMIT).unwrap() + 1;
         let document = vec![b' '; size];
