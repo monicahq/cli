@@ -3,158 +3,274 @@ SPDX-FileCopyrightText: 2016-2026 Monica Team and contributors <https://github.c
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# Monica CLI
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.webp">
+    <img alt="Monica CLI" src="assets/banner-light.webp" width="75%">
+  </picture>
+</p>
 
-`monica` is the command line client of [Monica](https://www.monicahq.com), the personal directory.
-It reads and changes contacts, relationships, knowledge notes, life events, reminders and keep in
-touch, from a terminal, a script or an AI agent.
+<p align="center">
+  <em>Your life, one command away.</em>
+</p>
 
-It talks to Monica's public JSON API and to nothing else. It works with Monica Cloud and with a
-self hosted instance, and it can do what the API key it is given can do, nothing more.
+<hr />
 
-## Install
+<p align="center">
+  <a href="https://github.com/monicahq/cli/releases"><img src="https://img.shields.io/github/v/release/monicahq/cli?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/monicahq/cli/releases"><img src="https://img.shields.io/github/downloads/monicahq/cli/total?style=flat-square" alt="Downloads"></a>
+  <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/built_with-Rust-orange?style=flat-square&logo=rust" alt="Rust"></a>
+  <a href="https://github.com/monicahq/cli/tree/main/LICENSES"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square" alt="License"></a>
+</p>
 
-Every release publishes standalone binaries for macOS (arm64 and x86_64), Linux (arm64 and x86_64)
-and Windows (x86_64), with their SHA-256 checksums and a build provenance attestation.
+<p align="center">
+  <a href="https://monicahq.com">Website</a> ·
+  <a href="https://my.monicahq.com/docs">Documentation</a> ·
+  <a href="https://github.com/monicahq/cli/releases">Releases</a> ·
+  <a href="https://github.com/monicahq/cli/issues">Issues</a>
+</p>
 
-Download the archive of your platform from the [releases](https://github.com/monicahq/cli/releases),
-check it, and put `monica` on your `PATH`. No runtime is needed.
+[Monica](https://monicahq.com) is an open-source personal CRM and knowledge base that helps you remember the people, moments and things that matter in your life.
 
-```sh
-sha256sum --check monica-cli-x86_64-unknown-linux-gnu.tar.xz.sha256
-gh attestation verify monica-cli-x86_64-unknown-linux-gnu.tar.xz --repo monicahq/cli
-```
+Monica CLI brings all of this to your terminal.
 
-To build it from source, with Rust installed:
+**For humans.** Find a friend, capture a memory, look up a note or see who you haven't talked to in a while. Without leaving your terminal.
 
-```sh
+**For developers.** Build scripts and automations around your personal data using a predictable command-line interface.
+
+**For AI agents.** Give your agents access to a persistent personal memory that you own and control.
+
+Written in Rust. Open source. No telemetry. Works with Monica Cloud and self-hosted instances.
+
+## Quick start
+
+Download the binary for your platform from the [latest release](https://github.com/monicahq/cli/releases).
+
+Monica CLI targets macOS, Linux and Windows. No additional runtime is required.
+
+Alternatively, install from source:
+
+```bash
 cargo install --locked --git https://github.com/monicahq/cli
 ```
 
-### Shell completion
+Create a dedicated API key in your Monica security settings, then sign in:
 
-Each release also carries the scripts (`monica.bash`, `_monica`, `monica.fish`). Or write them
-with the CLI itself:
-
-```sh
-monica completions bash > ~/.local/share/bash-completion/completions/monica
-monica completions zsh > "${fpath[1]}/_monica"
-monica completions fish > ~/.config/fish/completions/monica.fish
+```bash
+monica auth login
+monica vaults list
+monica vaults use <id>
 ```
 
-## Sign in
+You're ready to go.
 
-1. In Monica, under Security, create an API key used by the CLI alone, named for example
-   "Monica CLI". Monica records every request in the integration activity of the account under the
-   key that sent it, so a key of its own keeps the CLI's requests apart from another tool's.
-2. Run `monica auth login`. It asks whether you use Monica Cloud or your own instance, then for the
-   key, without showing it. The key is checked against Monica, then stored in the keychain of your
-   operating system (Keychain on macOS, Credential Manager on Windows, the Secret Service on
-   Linux). It is never written to a file.
-3. Choose the vault you work in: `monica vaults list`, then `monica vaults use <id>`.
-
-`monica auth status` shows the instance, the profile, the vault and whom the key belongs to.
-`monica auth logout` removes the key from the keychain; it does not revoke it in Monica.
-
-### Without a keychain: scripts, servers and agents
-
-Set the instance and the key in the environment. Nothing is asked and nothing is stored:
-
-```sh
-export MONICA_URL=https://my.monicahq.com
-export MONICA_API_KEY=...
-export MONICA_VAULT=<id>        # optional
-export MONICA_PROFILE=work      # optional
+```bash
+monica contacts list
 ```
 
-There is no `--api-key` flag: an argument ends up in the shell history and in the process list.
+## People
 
-### Several accounts
+Life is about people. Your terminal can help you remember them.
 
-A profile holds an instance and a default vault. `monica auth login --profile work` creates one,
-`monica profiles list` lists them, `monica profiles switch work` makes one active, and `--profile`
-chooses one for a single command.
+Search your contacts, explore their information, add someone you've just met, or manage relationships between people.
 
-## Find the CLI's requests in Monica
-
-Every request is recorded in the integration activity of the account, under the key that sent it.
-`--verbose` prints, on stderr, the method, path, status and duration of each request with its
-`X-Request-Id`, the identifier of its entry in that activity. A server error names it too, so the
-request can be found.
-
-## Commands
-
-| Group | Commands |
-| --- | --- |
-| `auth` | `login`, `logout`, `status` |
-| `profiles` | `list`, `switch <name>` |
-| `vaults` | `list`, `show <id>`, `use <id>` |
-| `contacts` | `list`, `search <query>`, `show <id>`, `create`, `update <id>`, `pages <id>`, `sections update <id> <section>` |
-| `relationships` | `types list`, `list <contact>`, `create`, `delete <id> --contact <id>` |
-| `knowledge` | `folders list`, `folders create`, `notes list`, `notes search <query>`, `notes show <id>`, `notes create`, `notes update <id>` |
-| `life-events` | `types list`, `types fields <id>`, `list`, `show <id>`, `create`, `update <id>` |
-| `reminders` | `list`, `list --upcoming`, `create --contact <id>`, `update <id> --contact <id>` |
-| `keep-in-touch` | `list`, `snooze <contact> --until <date>` |
-| `completions` | `bash`, `zsh`, `fish` |
-
-`monica <group> <command> --help` lists every flag of a command and ends with an example.
-
-```sh
-monica contacts search "Dwight" --json
+```bash
+monica contacts search "Pam"
+monica contacts show <id>
 monica contacts create --first-name Jim --last-name Halpert
-monica knowledge notes create --folder <id> --title "Dundies speech" --file speech.md
-cat speech.md | monica knowledge notes update <id> --stdin
-monica life-events create --type <id> --contact pam-beesly --date 2026-12-01 --description "Had lunch together"
-monica reminders list --upcoming --days 30
-monica keep-in-touch snooze jim-halpert --until 2026-12-14
+monica relationships list <contact>
 ```
 
-### Options of every command
+Monica supports customizable contact templates, so your personal directory can be as simple or as detailed as you need it to be.
 
-| Option | Effect |
-| --- | --- |
-| `--json` | Print the API's answer as JSON on stdout |
-| `--profile <name>` | Use this profile instead of the active one |
-| `--vault <id>` | Use this vault instead of the profile's default |
-| `--no-interaction` | Never ask; fail with exit code 2 instead |
-| `--quiet` | Print no confirmation |
-| `--verbose` | Print each request on stderr, without its body or its key |
-| `--no-color` | Draw nothing in colour or bold; `NO_COLOR` does the same |
+<!-- Add a terminal demo of contact search and contact details. -->
 
-Lists take `--page`, `--limit` and `--all`. With `--all`, records are written as each page
-arrives. Create and update commands take a JSON document with `--input <file>`, or `--input -` for
-stdin: a key set to `null` empties the field, a key left out keeps it.
+## Knowledge
 
-### Exit codes
+A little piece of your brain, accessible from anywhere.
 
-| Code | Meaning |
-| --- | --- |
-| 0 | Success |
-| 1 | Unexpected error |
-| 2 | Invalid command or arguments, or a question that could not be asked |
-| 3 | Authentication failure |
-| 4 | Permission denied |
-| 5 | Not found |
-| 6 | Validation failure |
-| 7 | Network or server failure |
-| 8 | Rate limit reached |
+Keep personal notes, document things you've learned, organize information into folders and retrieve it whenever you need it.
 
-## For AI agents
+```bash
+monica knowledge notes search "Japan"
+monica knowledge notes show <id>
+monica knowledge folders list
+```
 
-[SKILL.md](SKILL.md) explains how an agent uses the CLI: signing in through the environment, JSON
-output, structured input, error handling, and how to change data without creating duplicates.
+Already writing Markdown in your favorite editor? Send it straight to Monica.
 
-## Privacy
+```bash
+monica knowledge notes create \
+  --folder <id> \
+  --title "Things to remember about Japan" \
+  --file japan.md
+```
 
-The CLI keeps nothing from Monica: no cache, no history, no temporary file. It sends no telemetry.
-It accepts HTTPS only, except on a loopback address such as `localhost`, never follows a redirect,
-and never prints the key.
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+Or use standard input:
+
+```bash
+cat japan.md | monica knowledge notes update <id> --stdin
+```
+
+<!-- Add a terminal demo of finding and reading a knowledge note. -->
+
+## Life events
+
+Life happens. Remember it.
+
+Record a dinner with friends, a family vacation, a conversation or an important milestone.
+
+```bash
+monica life-events types list
+
+monica life-events create \
+  --type <id> \
+  --contact <id> \
+  --date 2026-12-01 \
+  --description "Had a lovely lunch together"
+```
+
+Build a history of your life, one memory at a time.
+
+## Stay in touch
+
+Good relationships take attention. Monica helps you remember.
+
+See who you should reconnect with, check upcoming reminders or postpone a reminder to get back in touch.
+
+```bash
+monica keep-in-touch list
+monica reminders list --upcoming --days 30
+monica keep-in-touch snooze <contact> --until 2026-12-20
+```
+
+<!-- Add a terminal demo of upcoming reminders and keep-in-touch. -->
+
+## Made for your terminal
+
+Monica CLI is designed to work with the tools you already use.
+
+- Human-readable output for interactive use.
+- JSON output for scripts and automation.
+- Standard input for structured data and Markdown.
+- Predictable exit codes.
+- Non-interactive execution.
+- Shell completions for Bash, Zsh and Fish.
+- Multiple accounts, profiles and vaults.
+
+Use Monica alongside your favorite Unix tools:
+
+```bash
+monica contacts search "Pam" --json | jq .
+```
+
+Or retrieve an entire collection:
+
+```bash
+monica contacts list --all --json > contacts.json
+```
+
+Explore everything the CLI can do:
+
+```bash
+monica --help
+monica contacts --help
+monica knowledge notes create --help
+```
+
+## Give your AI agents a memory
+
+AI agents come and go. Your personal data shouldn't.
+
+Monica provides a place to store personal context independently of any AI provider: your relationships, preferences, memories and knowledge.
+
+With Monica CLI, agents can retrieve that information and update it through the same interface you use.
+
+An agent could help you:
+
+- Prepare for a dinner with an old friend.
+- Remember the names of someone's children.
+- Retrieve personal preferences before making suggestions.
+- Record meaningful events from a conversation.
+- Find something you documented months ago.
+
+Monica CLI supports non-interactive execution, structured input and machine-readable output.
+
+```bash
+monica contacts search "Pam Beesly" --json --no-interaction
+```
+
+Authentication can be provided through environment variables, making the CLI suitable for headless environments.
+
+See [SKILL.md](SKILL.md) for instructions on connecting an agent to Monica, discovering commands and handling personal data safely.
+
+**Your memory belongs to you, not to your AI provider.**
+
+## Your data. Your server. Your choice.
+
+Monica CLI works with both [Monica Cloud](https://monicahq.com) and self-hosted Monica instances.
+
+It communicates directly with your chosen Monica instance through its public API.
+
+- No telemetry or analytics.
+- No local cache of your personal data.
+- API credentials stored in your operating system's keychain when signing in interactively.
+- HTTPS required for remote instances.
+- Requests recorded in Monica's integration activity.
+- Access restricted to the permissions of your API key.
+
+The CLI is not an AI service. It does not send your personal data to an AI provider on its own.
+
+For security concerns, see our [security policy](SECURITY.md).
+
+## Installation and documentation
+
+| Resource                                             | Description                     |
+| ---------------------------------------------------- | ------------------------------- |
+| [Releases](https://github.com/monicahq/cli/releases) | Download standalone binaries    |
+| [Monica documentation](https://my.monicahq.com/docs) | Learn how Monica works          |
+| [Agent skill](SKILL.md)                              | Use Monica with AI agents       |
+| [Contributing](CONTRIBUTING.md)                      | Build and contribute to the CLI |
+| [Security](SECURITY.md)                              | Report security vulnerabilities |
+
+Every release is designed to include SHA-256 checksums and build provenance attestations.
+
+## Part of the Monica ecosystem
+
+Monica is more than a command-line tool.
+
+- [Monica](https://github.com/monicahq/monica) — the open-source application.
+- [Monica CLI](https://github.com/monicahq/cli) — your personal data in the terminal.
+- [Monica Cloud](https://monicahq.com) — Monica without running your own server.
+
+Different ways to access the same personal data.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Monica is built by people who believe that technology should help us live better lives and build better relationships.
 
-## Licence
+Bug reports, ideas, documentation improvements and code contributions are welcome.
 
-AGPL-3.0-or-later. See [LICENSES](LICENSES).
+Read our [contributing guide](CONTRIBUTING.md) to get started.
+
+## Contributors
+
+Thank you to everyone helping make Monica better.
+
+<a href="https://github.com/monicahq/cli/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=monicahq/cli" alt="Monica CLI contributors" />
+</a>
+
+## License
+
+Monica CLI is open-source software licensed under the [GNU Affero General Public License v3.0 or later](LICENSES/AGPL-3.0-or-later.txt).
+
+---
+
+<p align="center">
+  <em>A little software for a big thing: life.</em>
+</p>
+
+<p align="center">
+  Made by the <a href="https://github.com/monicahq">Monica community</a>.
+</p>
