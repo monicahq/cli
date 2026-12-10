@@ -12,8 +12,8 @@
 ## Phase 2: Foundational
 
 - [ ] T005 Confirm monicahq/monica#8182 is merged: a change made with a key is logged with source `api` and the key name, and the response carries `X-Request-Id` (G1)
-- [ ] T006 Exclude the knowledge note `body` from `TrimStrings`, in ../monica/bootstrap/app.php (G2)
-- [ ] T007 Prove a note body keeps its surrounding whitespace through the API, in ../monica/tests/Feature/Controllers/Api/KnowledgeNoteControllerTest.php (G2)
+- [ ] T006 Skip `TrimStrings` for the requests that create or update a knowledge note only (web and API, matched by method and path, never by the field name `body`, which 19 controllers share), in ../monica/bootstrap/app.php, and give the MCP adapter's request its route so the same rule reaches the note tools, in ../monica/app/Mcp/Tools/MirrorsAnApiCapability.php (G2)
+- [ ] T007 Prove a note body keeps its surrounding whitespace through the API, the web form and an MCP tool, and that another `body` field (a group note) is still trimmed, in ../monica/tests/Feature/Controllers/ and ../monica/tests/Unit/Mcp/ (G2)
 - [ ] T008 Add the changelog entry and the API changelog note for the untrimmed note body, in ../monica/changelog/ and ../monica/resources/docs/api-changelog/ (G2)
 - [ ] T009 Run the `definition-of-done` skill and open the Monica pull request for T006 to T008
 - [ ] T010 [P] Write the error enum with its exit code mapping (research R1) and `Display` from the catalogue, in src/error.rs
