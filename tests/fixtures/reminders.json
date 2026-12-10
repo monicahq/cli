@@ -1,0 +1,36 @@
+{
+    "data": [
+        {
+            "type": "reminder",
+            "id": "4e7b2c90-3d15-4a86-9f21-8b0c6e5d7a13",
+            "attributes": {
+                "name": "Ask how the art school application went",
+                "source": "manual",
+                "starts_on": "2026-10-14",
+                "field": null,
+                "contact": {
+                    "id": "0b6d2f4e-8a13-4c57-9e02-6f3a1d8b7c45",
+                    "name": "Pam Beesly"
+                },
+                "entity": null,
+                "group": null,
+                "cadence": "monthly",
+                "interval": 1,
+                "time": "09:00",
+                "timezone": "America/New_York",
+                "is_active": true,
+                "inactive_reason": null,
+                "next_date": "2026-10-14",
+                "created_at": 1790380800
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/pam-beesly/reminders/4e7b2c90-3d15-4a86-9f21-8b0c6e5d7a13"
+            }
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 25,
+        "total": 1
+    }
+}
