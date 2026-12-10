@@ -354,7 +354,11 @@ What CI adds that you cannot skip by being careful locally:
 | Pull request title | `type(scope): sentence`, scope from the list above |
 | CodeQL | Rust and workflow analysis, no new alert |
 
-`Required checks` is the one status branch protection asks for; it fails when any job fails.
+The `default` ruleset of `main` asks for four statuses: `Required checks`, which fails when any
+job of `ci.yml` fails or is cancelled, `Validate PR title`, `Analyze (actions)` and
+`Analyze (rust)`. It also refuses a change that brings a new CodeQL alert of any severity. A job
+added to `ci.yml` goes in the `needs` of `Required checks` in the same change; a new workflow that
+runs on pull requests gets its check added to the ruleset.
 
 A change that is security sensitive (constitution, Development Workflow) also gets `/security-review`,
 with every finding fixed or answered in the pull request's Security section.
