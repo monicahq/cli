@@ -99,6 +99,7 @@ pub(crate) fn unknown_profile(name: &str) -> String {
 }
 
 /// The sentence for a configuration path others can write to.
+#[cfg(unix)]
 pub(crate) fn configuration_too_open(path: &str) -> String {
     format!(
         "{path} can be changed by other users, so it is not read. Run chmod go-w on it, then try again."

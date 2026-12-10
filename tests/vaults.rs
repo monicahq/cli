@@ -269,3 +269,19 @@ async fn it_ends_quietly_with_success_when_the_reader_closes_the_pipe() {
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(String::from_utf8_lossy(&output.stderr), "");
 }
+
+#[tokio::test]
+async fn it_shows_a_vault_one_value_per_line() {
+    let monica = Monica::start().await;
+    monica.answers("vaults/dunder-mifflin", "vault.json").await;
+
+    let output = monica
+        .command()
+        .args(["vaults", "show", "dunder-mifflin"])
+        .output()
+        .unwrap();
+
+    let printed = String::from_utf8_lossy(&output.stdout);
+    assert!(printed.starts_with("Name         Dunder Mifflin\n"));
+    assert!(printed.contains("Link         https://my.monicahq.com/vaults/dunder-mifflin"));
+}

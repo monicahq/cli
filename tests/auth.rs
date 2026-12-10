@@ -204,3 +204,58 @@ async fn it_marks_the_default_profile_active_when_none_is_chosen() {
     let profiles: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(profiles.pointer("/0/active"), Some(&Value::from(true)));
 }
+
+#[tokio::test]
+async fn it_lists_the_profiles_as_a_table() {
+    let monica = Monica::start().await;
+    monica.configure("active_profile = \"work\"\n\n[profiles.work]\nurl = \"https://monica.dundermifflin.com\"\n");
+
+    let output = monica
+        .command()
+        .args(["profiles", "list"])
+        .output()
+        .unwrap();
+
+    let printed = String::from_utf8_lossy(&output.stdout);
+    assert!(printed.starts_with("Profile"));
+    assert!(printed.contains("work     https://monica.dundermifflin.com"));
+}
+
+#[tokio::test]
+async fn it_says_there_is_no_profile_yet() {
+    let monica = Monica::start().await;
+
+    monica
+        .command()
+        .args(["profiles", "list"])
+        .assert()
+        .success()
+        .stdout("")
+        .stderr(contains("monica auth login"));
+}
+
+#[tokio::test]
+async fn it_exits_with_code_2_for_a_profile_name_that_is_not_accepted() {
+    let monica = Monica::start().await;
+
+    monica
+        .command()
+        .args(["profiles", "list", "--profile", "Michael Scott"])
+        .assert()
+        .code(2)
+        .stdout("");
+}
+
+#[tokio::test]
+async fn it_exits_with_code_1_when_the_configuration_cannot_be_read() {
+    let monica = Monica::start().await;
+    monica.configure("active_profile = [");
+
+    monica
+        .command()
+        .args(["profiles", "list"])
+        .assert()
+        .code(1)
+        .stdout("")
+        .stderr(contains("config.toml"));
+}
