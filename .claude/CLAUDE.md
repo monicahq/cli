@@ -320,17 +320,39 @@ The length caps on every artifact are in the constitution, principle X, and are 
 
 ## When a change is done
 
-All of these pass before a commit, in this order, with nothing skipped:
+All of these pass before a commit, in this order, with nothing skipped. They are the jobs of
+`.github/workflows/ci.yml`, run locally:
 
 ```sh
 cargo fmt --all --check
 cargo clippy --all-targets --all-features --locked -- -D warnings
-cargo nextest run --locked
-cargo test --doc --locked
-cargo deny check
+cargo nextest run --all-features --locked
+cargo test --doc --all-features --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features --locked
+cargo llvm-cov nextest --all-features --locked --fail-under-lines 90
+git diff main... > target/change.diff && cargo mutants --in-diff target/change.diff --test-tool nextest
+cargo deny --locked check
 cargo machete
 uvx --from 'reuse[charset-normalizer]' reuse lint
 ```
+
+A change to `.github/` also passes `uvx zizmor --offline --persona pedantic .github` and
+`uvx --from actionlint-py actionlint`.
+
+What CI adds that you cannot skip by being careful locally:
+
+| Gate | Rule |
+| --- | --- |
+| Three platforms | Clippy and the suite pass on Linux, macOS and Windows |
+| Stability | The suite passes three times in a row |
+| Minimum Rust version | The suite passes on the `rust-version` of `Cargo.toml` |
+| Coverage | 90% of lines. A drop is fixed with tests, never by lowering the threshold |
+| Mutation testing | Every mutant of a changed line is caught. A surviving mutant is a missing test |
+| Binary size | The release binary stays under 8 MiB on macOS arm64 |
+| Pull request title | `type(scope): sentence`, scope from the list above |
+| CodeQL | Rust and workflow analysis, no new alert |
+
+`Required checks` is the one status branch protection asks for; it fails when any job fails.
 
 A change that is security sensitive (constitution, Development Workflow) also gets `/security-review`,
 with every finding fixed or answered in the pull request's Security section.
