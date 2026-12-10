@@ -44,6 +44,15 @@ identifier!(
     SectionId
 );
 
+identifier!(
+    /// A folder of knowledge notes and lists.
+    FolderId
+);
+identifier!(
+    /// A knowledge note.
+    NoteId
+);
+
 /// A relationship type of the account. It only travels in request bodies, never in a path.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]

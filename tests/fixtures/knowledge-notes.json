@@ -1,0 +1,38 @@
+{
+    "data": [
+        {
+            "type": "knowledge_note",
+            "id": "7a2d9e4f-1c63-4b85-9f07-3e6c8a1d5b92",
+            "attributes": {
+                "title": "Dundies speech",
+                "folder": {
+                    "id": "2b7e4c91-0d5a-4f38-9c16-8e3a7f1b5d24",
+                    "name": "Office"
+                },
+                "created_at": 1773331200,
+                "updated_at": 1773417600
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/knowledge/notes/7a2d9e4f-1c63-4b85-9f07-3e6c8a1d5b92",
+                "web": "https://monica.test/vaults/dunder-mifflin/knowledge/notes/7a2d9e4f-1c63-4b85-9f07-3e6c8a1d5b92"
+            }
+        },
+        {
+            "type": "knowledge_note",
+            "id": "4c8e2a61-9b37-4d05-a6f1-0e3b7c9d2a58",
+            "attributes": {
+                "title": "Fire drill",
+                "folder": {
+                    "id": "2b7e4c91-0d5a-4f38-9c16-8e3a7f1b5d24",
+                    "name": "Office"
+                },
+                "created_at": 1773504000,
+                "updated_at": 1773504000
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/knowledge/notes/4c8e2a61-9b37-4d05-a6f1-0e3b7c9d2a58",
+                "web": "https://monica.test/vaults/dunder-mifflin/knowledge/notes/4c8e2a61-9b37-4d05-a6f1-0e3b7c9d2a58"
+            }
+        }
+    ]
+}

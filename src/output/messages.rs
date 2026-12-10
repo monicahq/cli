@@ -76,6 +76,13 @@ pub(crate) const LABEL_ROLE_B: &str = "Role B";
 pub(crate) const LABEL_CONTACT_A: &str = "Contact A";
 pub(crate) const LABEL_CONTACT_B: &str = "Contact B";
 pub(crate) const LABEL_STATUS: &str = "Status";
+pub(crate) const LABEL_TITLE: &str = "Title";
+pub(crate) const LABEL_FOLDER: &str = "Folder";
+pub(crate) const LABEL_NOTES: &str = "Notes";
+pub(crate) const LABEL_LISTS: &str = "Lists";
+pub(crate) const FOLDER_CREATED: &str = "The folder was created.";
+pub(crate) const NOTE_CREATED: &str = "The note was created.";
+pub(crate) const NOTE_UPDATED: &str = "The note was updated.";
 
 /// The sentence for a server error, naming the request so it can be found in Monica.
 pub(crate) fn server_failed(status: u16, request: Option<&str>) -> String {
@@ -185,6 +192,11 @@ pub(crate) fn input_not_an_object(name: &str) -> String {
     )
 }
 
+/// The sentence for a note text that is not UTF-8.
+pub(crate) fn input_not_text(name: &str) -> String {
+    format!("{name} is not UTF-8 text, so it cannot be sent as a note.")
+}
+
 /// The sentence for an `--input` document above the cap.
 pub(crate) fn input_too_large(name: &str) -> String {
     format!("{name} is larger than 32 MiB, so it was not read.")
@@ -215,6 +227,7 @@ mod tests {
         assert!(input_unreadable("pam.json", "denied").contains("denied"));
         assert!(input_not_an_object("pam.json").contains("pam.json"));
         assert!(input_too_large("pam.json").contains("pam.json"));
+        assert!(input_not_text("dundies.md").contains("dundies.md"));
     }
 
     #[test]

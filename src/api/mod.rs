@@ -5,13 +5,16 @@
 
 mod client;
 pub(crate) mod contacts;
+pub(crate) mod knowledge;
 pub(crate) mod me;
 pub(crate) mod relationships;
 mod types;
 pub(crate) mod vaults;
 
 pub(crate) use client::{Client, LARGEST_PAGE, Paging, has_more_pages};
-pub(crate) use types::{ContactId, Patch, RelationshipId, RelationshipTypeId, SectionId, VaultId};
+pub(crate) use types::{
+    ContactId, FolderId, NoteId, Patch, RelationshipId, RelationshipTypeId, SectionId, VaultId,
+};
 
 use serde_json::{Map, Value};
 

@@ -5,6 +5,7 @@
 
 mod auth;
 mod contacts;
+mod knowledge;
 mod profiles;
 mod relationships;
 mod vaults;
@@ -31,6 +32,7 @@ pub(crate) fn run(
         Command::Vaults(command) => vaults::run(command, context, output),
         Command::Contacts(command) => contacts::run(command, &context, output),
         Command::Relationships(command) => relationships::run(command, &context, output),
+        Command::Knowledge(command) => knowledge::run(command, &context, output),
     }
 }
 
@@ -61,17 +63,7 @@ pub(crate) async fn list(
 
     if !paging.all {
         let body = fetch(page, paging.limit).await?;
-        if json {
-            output.document(&body)?;
-            return Ok(());
-        }
-        let records = records(&body);
-        if records.is_empty() {
-            output.confirm(messages::NOTHING_FOUND);
-        }
-        output.table(records, columns, true)?;
-
-        return Ok(());
+        return print_records(output, &body, columns);
     }
 
     let limit = paging.limit.or(Some(LARGEST_PAGE));
@@ -105,6 +97,23 @@ pub(crate) async fn list(
     }
 
     Ok(())
+}
+
+/// Prints one list answer: as the API answered with `--json`, otherwise as a table.
+pub(crate) fn print_records(
+    output: &mut Output,
+    body: &Value,
+    columns: &[Column],
+) -> Result<(), Error> {
+    if output.mode().json {
+        return Ok(output.document(body)?);
+    }
+    let records = records(body);
+    if records.is_empty() {
+        output.confirm(messages::NOTHING_FOUND);
+    }
+
+    Ok(output.table(records, columns, true)?)
 }
 
 /// The JSON body of a request the flags describe.

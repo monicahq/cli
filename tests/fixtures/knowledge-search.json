@@ -1,0 +1,47 @@
+{
+    "data": [
+        {
+            "type": "knowledge_note",
+            "id": "7a2d9e4f-1c63-4b85-9f07-3e6c8a1d5b92",
+            "attributes": {
+                "title": "Dundies speech",
+                "body": "## Best dressed\nPam, again.\n\n- [x] Book Chili's\n- [ ] Engrave the trophies",
+                "headings": [
+                    {
+                        "text": "Best dressed",
+                        "level": 2,
+                        "anchor": "section-best-dressed"
+                    }
+                ],
+                "folder": {
+                    "id": "2b7e4c91-0d5a-4f38-9c16-8e3a7f1b5d24",
+                    "name": "Office"
+                },
+                "created_at": 1773331200,
+                "updated_at": 1773417600
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/knowledge/notes/7a2d9e4f-1c63-4b85-9f07-3e6c8a1d5b92",
+                "web": "https://monica.test/vaults/dunder-mifflin/knowledge/notes/7a2d9e4f-1c63-4b85-9f07-3e6c8a1d5b92"
+            }
+        },
+        {
+            "type": "knowledge_list",
+            "id": "6d1f8b34-2a95-4c7e-b0d3-9e5a1c7f4b26",
+            "attributes": {
+                "title": "Dundies nominees",
+                "description": "Who might win this year.",
+                "folder": {
+                    "id": "2b7e4c91-0d5a-4f38-9c16-8e3a7f1b5d24",
+                    "name": "Office"
+                },
+                "created_at": 1773331200,
+                "updated_at": 1773417600
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/knowledge/lists/6d1f8b34-2a95-4c7e-b0d3-9e5a1c7f4b26",
+                "web": "https://monica.test/vaults/dunder-mifflin/knowledge/lists/6d1f8b34-2a95-4c7e-b0d3-9e5a1c7f4b26"
+            }
+        }
+    ]
+}
