@@ -1,6 +1,6 @@
 # Quickstart: validating the Monica CLI (MVP)
 
-Prerequisites: a Monica instance with the G1 and G2 changes of [research.md](research.md), an API key of the client kind "Personal script", and a vault holding Michael Scott and Dwight Schrute.
+Prerequisites: a Monica instance with monicahq/monica#8182 and the G2 change of [research.md](research.md), an API key of the client kind "Personal script" used by the CLI alone, and a vault holding Michael Scott and Dwight Schrute.
 
 ## 1. The suite (no network)
 
@@ -48,4 +48,4 @@ monica keep-in-touch list && monica keep-in-touch snooze <jim> --until 2027-01-1
 monica contacts list --all --json --no-interaction < /dev/null | jq length
 ```
 
-Expected: valid JSON on stdout, nothing else; the account log in Monica shows each change with source "API" and the key's name (SC-007).
+Expected: valid JSON on stdout, nothing else; the account log in Monica shows each change with source "API" and the key's name, and the integration activity lists every request under that key, each matching the `X-Request-Id` that `--verbose` printed (SC-007).

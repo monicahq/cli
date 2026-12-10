@@ -5,7 +5,7 @@ Rationale: aligned with the MVP brief (specs/001-monica-cli). The meaning of the
 so MAJOR.
 
 Modified: IV (opt in live tests), V (nine exit codes, --no-interaction, --all output), VI (null in --input
-clears, writes never retried), VII (configuration holds default vault identifiers), Technology
+clears, writes never retried), VII (configuration holds default vault identifiers, --verbose shows the request identifier), Technology
 (keyring-core and platform stores; five release targets, Homebrew, completions).
 Added: none. Removed: none.
 -->
@@ -124,7 +124,7 @@ principle disagree, security wins.
   overwrites an existing file without `--force`.
 - **Personal data in diagnostics.** No request body, response body, query string value or record
   field is ever written to a diagnostic, including under `--verbose`, which shows method, path,
-  status and duration only.
+  status, duration and the request identifier the API returns (`X-Request-Id`) only.
 - **Untrusted output.** Every value from the API is data, never markup or a command. Control
   characters and terminal escape sequences in it are neutralised before it reaches a terminal. Data
   is never passed to a shell, and a link is opened only if it is an HTTPS URL of the configured

@@ -2,16 +2,16 @@
 
 Facts about the API come from `../monica/routes/api.php` and `../monica/app/Http/Controllers/Api`, read on 2026-12-10. Every path below is under `/api/v1`.
 
-## Gaps in Monica (fixed in `../monica` before the CLI depends on them)
+## Gaps in Monica (closed in `../monica` before the CLI depends on them)
 
 | # | Gap | Evidence | Change in `monica` |
 | --- | --- | --- | --- |
-| G1 | A change made with an API key is logged with source `web` and no key | `app/Jobs/LogUserAction.php:60` defaults to `Web`; only MCP, DAV and imports set `log_source` | The `api.token` middleware sets `log_source` to `Api` and `log_source_detail` to the token id; `LogResource` returns both. `resources/docs/api/08-logs.php:54` already promises this |
+| G1 | A change made with an API key is logged with source `web` and no key | `app/Jobs/LogUserAction.php:60` defaults to `Web`; only MCP, DAV and imports set `log_source` | Closed by monicahq/monica#8182: `RecordApiCall` records every REST request in the integration activity, sets the source to `api` with the key name, and links each log entry to its request |
 | G2 | A note body loses its leading and trailing whitespace | the global `TrimStrings` middleware has no exception (`bootstrap/app.php`) | Exclude the knowledge note `body` from trimming, so FR-011 and SC-005 hold |
 | G3 | A contact cannot be created with its field values | `POST /vaults/{v}/contacts` takes names only; fields go through `PUT .../sections/{section}` | None for the MVP. The CLI exposes the two calls as two commands rather than orchestrating them |
 | G4 | No date range on the vault reminder list | `VaultReminderController.php:31` filters on `about` only | None. Upcoming reminders come from `GET /vaults/{v}/reminder-occurrences?category=upcoming&days=N` |
 
-G1 and G2 are one pull request in `monica`, prerequisite to SC-005 and SC-007.
+G1 is closed by monicahq/monica#8182, prerequisite to SC-007. G2 is a separate pull request, prerequisite to SC-005.
 
 ## Decisions
 
@@ -29,6 +29,8 @@ G1 and G2 are one pull request in `monica`, prerequisite to SC-005 and SC-007.
 - **R12 Keep in touch.** `list --view needs_attention|upcoming|all`; `snooze <contact> --until <date>`, the date being required by the API.
 - **R13 Distribution.** `cargo-dist` 0.34 builds the five targets from a tag, publishes SHA-256 checksums, GitHub attestations and a formula to `monicahq/homebrew-tap`. Completions come from `clap_complete` through `monica completions <shell>`, also shipped in each archive.
 - **R14 Strings.** One catalogue module, `src/output/messages.rs`, English only for the MVP.
+- **R15 Request identifier.** Since #8182, every response carries `X-Request-Id`, the id of its entry in the integration activity. `--verbose` prints it beside method, path, status and duration, and a 5xx error names it so the request can be found. It is not personal data. A 503 can now mean the activity could not be recorded; the request did not run, so a `GET` is retried and anything else exits with 7.
+- **R16 One key for the CLI.** The activity names a request by its key, not by its client. README and SKILL.md advise a key used by the CLI alone, named for example "Monica CLI", so its activity is not mixed with another tool's. Listing the activity (`GET /integration-calls`) is left out of the MVP.
 
 ## Crates (versions current on crates.io, 2026-12-10)
 

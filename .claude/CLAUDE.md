@@ -195,8 +195,9 @@ the rule wins and you tell me what it cost.
 
 - Nothing from a response is written anywhere except stdout, or a file the user named. No cache, no
   temporary file left behind, no history.
-- `--verbose` prints method, path, status and duration. Never a body, a header value, or a query
-  string value (search terms are personal data).
+- `--verbose` prints method, path, status, duration and the `X-Request-Id` the API returns, which
+  names the request in Monica's integration activity. Never a body, another header value, or a
+  query string value (search terms are personal data).
 - The panic hook prints a fixed sentence and the source location, never the payload, which may
   carry data.
 - A file the user asks for: `tempfile::NamedTempFile::new_in` the target's directory (owner only by

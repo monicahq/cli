@@ -11,17 +11,17 @@
 
 ## Phase 2: Foundational
 
-- [ ] T005 [P] Set `log_source` to `Api` and `log_source_detail` to the token id for a Sanctum key, in ../monica/app/Http/Middleware/EnsureApiTokenIsAccepted.php (G1)
-- [ ] T006 [P] Return the source and its detail, in ../monica/app/Http/Resources/LogResource.php, and correct ../monica/resources/docs/api/08-logs.php if it differs (G1)
-- [ ] T007 Prove a change made with a key is logged with source `api` and the key id, in ../monica/tests/Feature/Controllers/Api/LogSourceTest.php (G1)
-- [ ] T008 Exclude the knowledge note `body` from `TrimStrings`, in ../monica/bootstrap/app.php, with a test of surrounding whitespace in ../monica/tests/Feature/Controllers/Api/KnowledgeNoteControllerTest.php (G2)
-- [ ] T009 Run the `definition-of-done` skill and open the Monica pull request for T005 to T008
+- [ ] T005 Confirm monicahq/monica#8182 is merged: a change made with a key is logged with source `api` and the key name, and the response carries `X-Request-Id` (G1)
+- [ ] T006 Exclude the knowledge note `body` from `TrimStrings`, in ../monica/bootstrap/app.php (G2)
+- [ ] T007 Prove a note body keeps its surrounding whitespace through the API, in ../monica/tests/Feature/Controllers/Api/KnowledgeNoteControllerTest.php (G2)
+- [ ] T008 Add the changelog entry and the API changelog note for the untrimmed note body, in ../monica/changelog/ and ../monica/resources/docs/api-changelog/ (G2)
+- [ ] T009 Run the `definition-of-done` skill and open the Monica pull request for T006 to T008
 - [ ] T010 [P] Write the error enum with its exit code mapping (research R1) and `Display` from the catalogue, in src/error.rs
 - [ ] T011 [P] Write the string catalogue, in src/output/messages.rs
 - [ ] T012 [P] Neutralise control characters and escape sequences in API values, with unit tests, in src/output/sanitize.rs
-- [ ] T013 Write the HTTP client (rustls, platform roots, no redirects, timeouts, 32 MiB cap, user agent, `GET` retries, `without_url`), in src/api/client.rs
+- [ ] T013 Write the HTTP client (rustls, platform roots, no redirects, timeouts, 32 MiB cap, user agent, `GET` retries, `without_url`, `X-Request-Id` read from every response), in src/api/client.rs
 - [ ] T014 Add paging (`--page`, `--limit`, `--all` streaming per research R4) to the client, in src/api/client.rs
-- [ ] T015 Prove requests, retries, refusal of redirects and the status to error mapping against `wiremock`, in src/api/client.rs tests
+- [ ] T015 Prove requests, retries (a 503 `GET` retried, a 503 write not), refusal of redirects, the status to error mapping and `X-Request-Id` in `--verbose` and 5xx errors, against `wiremock`, in src/api/client.rs tests
 - [ ] T016 [P] Write `Patch<T>` and the identifier newtypes, in src/api/types.rs
 - [ ] T017 [P] Write profile loading, URL validation, environment resolution and atomic 0600 writes, in src/config/profile.rs
 - [ ] T018 [P] Write the keychain trait with the three platform stores and the mock store, in src/config/keychain.rs
@@ -69,20 +69,20 @@
 - [ ] T045 [US5] Binary test running every command with `--no-interaction --json` and no terminal, parsing stdout, in tests/non_interactive.rs
 - [ ] T046 [P] [US5] Binary test of `--all` over 10,000 records served by `wiremock`, memory flat, in tests/paging.rs
 - [ ] T047 [P] [US5] Scan of stdout, stderr and the configuration directory for the test key across the suite, in tests/secrets.rs
-- [ ] T048 [US5] Write SKILL.md covering every topic of spec FR-018, in SKILL.md
+- [ ] T048 [US5] Write SKILL.md covering every topic of spec FR-018 and the advice to use a key dedicated to the CLI (research R16), in SKILL.md
 
 ## Phase 8: Polish and distribution
 
 - [ ] T049 [P] `completions <shell>` for bash, zsh and fish, in src/commands/completions.rs
 - [ ] T050 [P] cargo-dist release workflow for the five targets, checksums, attestations and the Homebrew formula, in dist-workspace.toml and .github/workflows/release.yml
-- [ ] T051 [P] README and CONTRIBUTING with installation, sign in and every command, in README.md and CONTRIBUTING.md
+- [ ] T051 [P] README and CONTRIBUTING with installation, sign in with a dedicated key, where the CLI's requests appear in Monica's integration activity, and every command, in README.md and CONTRIBUTING.md
 - [ ] T052 Run the CLI done checks (fmt, clippy, nextest, doc tests, deny, reuse, llvm-cov, mutants), then `/security-review`
 - [ ] T053 [P] Opt in live tests (`#[ignore]`, `MONICA_LIVE_URL`) for sign in, a contact round trip and a note round trip, in tests/live/
-- [ ] T054 Run quickstart.md and the live tests against a real instance carrying the Monica pull request of T009
+- [ ] T054 Run quickstart.md and the live tests against a real instance carrying monicahq/monica#8182 and the Monica pull request of T009
 
 ## Dependencies
 
-- T001 to T004 before everything in this repository. T005 to T009 are independent of the CLI and only gate T054.
+- T001 to T004 before everything in this repository. T005 to T009 are independent of the CLI and only gate T054; T005 waits on #8182.
 - T010 to T023 before every story. T013 before T014 and T015. T019 before T021.
 - US1 (T024 to T028) before US2 to US5, which then run in any order or in parallel.
 - T045 to T047 after every story's commands exist. T048 to T054 last.

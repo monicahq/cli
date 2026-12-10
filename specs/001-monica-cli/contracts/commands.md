@@ -47,4 +47,4 @@ Paths are under `/api/v1`. `{v}` is the vault from `--vault`, `MONICA_VAULT` or 
 
 - `--input` sends the JSON document as the request body, unchanged: a key present with `null` clears, a key absent keeps. Flags given with `--input` are refused (exit 2) so one request has one source.
 - `--json` prints the API body with a lone `data` wrapper removed; `--all --json` prints a JSON array of records.
-- Errors go to stderr as one sentence naming what to do next; with `--json`, also as `{"error":{"code":<exit>,"message":"…","fields":{…}}}` on stderr, `fields` carrying the API's 422 `errors`.
+- Errors go to stderr as one sentence naming what to do next, and a 5xx names the `X-Request-Id`; with `--json`, also as `{"error":{"code":<exit>,"message":"…","fields":{…}}}` on stderr, `fields` carrying the API's 422 `errors`.

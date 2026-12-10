@@ -4,14 +4,14 @@
 
 ## Summary
 
-Build the `monica` binary in this repository (crate skeleton already there) as a thin client of `/api/v1`, one module per command, mapped to endpoints in [contracts/commands.md](contracts/commands.md). Two server changes come first, in `../monica`: attribution of API key changes (G1) and untrimmed note bodies (G2), see [research.md](research.md).
+Build the `monica` binary in this repository (crate skeleton already there) as a thin client of `/api/v1`, one module per command, mapped to endpoints in [contracts/commands.md](contracts/commands.md). Two server changes come first, in `../monica`: attribution of API key changes (G1, done by monicahq/monica#8182) and untrimmed note bodies (G2), see [research.md](research.md).
 
 ## Technical Context
 
-**Language/Version**: Rust stable, edition 2024, toolchain pinned by `rust-toolchain.toml`; PHP 8.4 and Laravel for G1 and G2.
+**Language/Version**: Rust stable, edition 2024, toolchain pinned by `rust-toolchain.toml`; PHP 8.4 and Laravel for G2.
 **Primary Dependencies**: listed once in research.md, "Crates".
 **Storage**: one TOML configuration file and one keychain entry per instance ([data-model.md](data-model.md)); no cache.
-**Testing**: `cargo nextest` with `assert_cmd`, `wiremock`, `insta`; PHPUnit for G1 and G2.
+**Testing**: `cargo nextest` with `assert_cmd`, `wiremock`, `insta`; PHPUnit for G2.
 **Target Platform**: macOS arm64 and x86_64, Linux arm64 and x86_64, Windows x86_64.
 **Project Type**: command line tool, plus a small API change.
 **Performance Goals**: `monica --version` under 10 ms; release binary under 8 MB on macOS arm64 (CLI rules).
@@ -20,13 +20,13 @@ Build the `monica` binary in this repository (crate skeleton already there) as a
 
 ## Constitution Check
 
-Two constitutions apply: Monica's for G1 and G2, the CLI's (`.specify/memory/constitution.md`, 2.0.0) for the binary. Version 2.0.0 is the amendment that aligned it with the brief.
+Two constitutions apply: Monica's for G2, the CLI's (`.specify/memory/constitution.md`, 2.0.0) for the binary. Version 2.0.0 is the amendment that aligned it with the brief.
 
 | Gate | Result |
 | --- | --- |
-| Monica I, Actions hold the logic | Pass. G1 is middleware setting a request attribute `LogUserAction` already reads; G2 is a middleware exception |
-| Monica III, Tested before merged | Pass. G1: a controller test proving a change through a key is logged with source `api` and the key id. G2: a note test with surrounding whitespace |
-| Monica X, Everything through the API | Pass. G1 makes the existing log promise true |
+| Monica I, Actions hold the logic | Pass. G2 is a middleware exception |
+| Monica III, Tested before merged | Pass. G2: a note test with surrounding whitespace |
+| Monica X, Everything through the API | Pass. G1 is closed by #8182, which this plan only depends on |
 | Monica XI and CLI X, short record | Pass. Every artifact under its cap |
 | CLI I, the API is the only way in | Pass. Missing capabilities are G1 to G4, fixed in Monica or documented |
 | CLI II, one command one module | Pass. Layout below |
@@ -43,11 +43,9 @@ Two constitutions apply: Monica's for G1 and G2, the CLI's (`.specify/memory/con
 ```text
 specs/001-monica-cli/   plan.md research.md data-model.md quickstart.md contracts/commands.md tasks.md
 
-../monica (G1 and G2)
-app/Http/Middleware/EnsureApiTokenIsAccepted.php   sets log_source and log_source_detail
-app/Http/Resources/LogResource.php                 returns source and source detail
+../monica (G2; G1 is monicahq/monica#8182)
 bootstrap/app.php                                  TrimStrings exception for the note body
-tests/Feature/Controllers/Api/                     the two tests
+tests/Feature/Controllers/Api/                     the note body test
 
 this repository
 src/main.rs            parse, dispatch, error to exit code
