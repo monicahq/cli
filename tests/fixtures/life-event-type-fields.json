@@ -1,0 +1,47 @@
+{
+    "data": [
+        {
+            "type": "structure_version_section",
+            "id": "41",
+            "attributes": {
+                "position": 1,
+                "title": "Where",
+                "title_override": "Where",
+                "section_id": "ec0a7b19-5d38-4c72-9a61-2f80d4b63e57",
+                "section_name": "Where",
+                "section_version_number": 1,
+                "section_version_status": "published",
+                "is_collapsed_by_default": false,
+                "fields": [
+                    {
+                        "type": "field",
+                        "id": "88",
+                        "attributes": {
+                            "key": "venue",
+                            "type": "text",
+                            "label": "Venue",
+                            "help_text": null,
+                            "placeholder": null,
+                            "position": 1,
+                            "is_required": true,
+                            "is_sensitive": false,
+                            "is_highlighted": false,
+                            "is_unique": false,
+                            "is_identifying": false,
+                            "is_repeatable": false,
+                            "repeat_min": null,
+                            "repeat_max": null,
+                            "repetition_order": null,
+                            "options": null,
+                            "validation": null,
+                            "default_value": null,
+                            "relation_target": null,
+                            "created_at": 1756339200,
+                            "updated_at": 1756339200
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

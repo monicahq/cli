@@ -1,0 +1,49 @@
+{
+    "data": [
+        {
+            "type": "life_event_type",
+            "id": "c3f9a8d1-4e62-4b07-9a35-6d180b2fc74e",
+            "attributes": {
+                "life_event_category_id": "5f8b3c21-9d07-4a64-8e12-7b0a4d6c3e95",
+                "name": "Call",
+                "description": null,
+                "icon": "activity",
+                "colour": null,
+                "position": 1,
+                "is_system": true,
+                "is_active": true,
+                "updates_last_in_touch": true,
+                "created_at": 1756252800,
+                "updated_at": 1756252800
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/life-event-types/c3f9a8d1-4e62-4b07-9a35-6d180b2fc74e"
+            }
+        },
+        {
+            "type": "life_event_type",
+            "id": "8b2e5c70-1a94-4f38-b6d2-0e7c94a35f18",
+            "attributes": {
+                "life_event_category_id": "5f8b3c21-9d07-4a64-8e12-7b0a4d6c3e95",
+                "name": "Board game night",
+                "description": "An evening around a table with a box of cardboard.",
+                "icon": "activity",
+                "colour": "bg-sky-500",
+                "position": 2,
+                "is_system": false,
+                "is_active": true,
+                "updates_last_in_touch": true,
+                "created_at": 1756339200,
+                "updated_at": 1756425600
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/life-event-types/8b2e5c70-1a94-4f38-b6d2-0e7c94a35f18"
+            }
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 25,
+        "total": 2
+    }
+}

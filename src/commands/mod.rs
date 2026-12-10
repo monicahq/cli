@@ -5,9 +5,12 @@
 
 mod auth;
 mod contacts;
+mod keep_in_touch;
 mod knowledge;
+mod life_events;
 mod profiles;
 mod relationships;
+mod reminders;
 mod vaults;
 
 use serde::Serialize;
@@ -16,7 +19,7 @@ use serde_json::Value;
 use crate::api::{self, LARGEST_PAGE, Paging, has_more_pages};
 use crate::cli::{Arguments, Command, Context, Environment};
 use crate::error::Error;
-use crate::output::{Column, Output, messages};
+use crate::output::{Column, Output, messages, without_lone_data};
 
 /// Runs the command the arguments name.
 pub(crate) fn run(
@@ -33,6 +36,9 @@ pub(crate) fn run(
         Command::Contacts(command) => contacts::run(command, &context, output),
         Command::Relationships(command) => relationships::run(command, &context, output),
         Command::Knowledge(command) => knowledge::run(command, &context, output),
+        Command::LifeEvents(command) => life_events::run(command, &context, output),
+        Command::Reminders(command) => reminders::run(command, &context, output),
+        Command::KeepInTouch(command) => keep_in_touch::run(command, &context, output),
     }
 }
 
@@ -114,6 +120,27 @@ pub(crate) fn print_records(
     }
 
     Ok(output.table(records, columns, true)?)
+}
+
+/// Prints the record an answer holds: as the API answered with `--json`, otherwise one labelled
+/// value per line, then the confirmation, if any.
+pub(crate) fn print_record(
+    output: &mut Output,
+    body: Value,
+    columns: &[Column],
+    confirmation: Option<&str>,
+) -> Result<(), Error> {
+    let record = without_lone_data(body);
+    if output.mode().json {
+        return Ok(output.document(&record)?);
+    }
+    output.record(&record, columns)?;
+    output.flush()?;
+    if let Some(confirmation) = confirmation {
+        output.confirm(confirmation);
+    }
+
+    Ok(())
 }
 
 /// The JSON body of a request the flags describe.

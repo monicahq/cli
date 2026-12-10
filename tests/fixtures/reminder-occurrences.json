@@ -1,0 +1,35 @@
+{
+    "data": [
+        {
+            "type": "reminder_occurrence",
+            "id": "a9d3f6e1-2b47-4c08-8e5a-17f4c0b9d262",
+            "attributes": {
+                "reminder": "4e7b2c90-3d15-4a86-9f21-8b0c6e5d7a13",
+                "name": "Ask how the art school application went",
+                "group": null,
+                "entity": null,
+                "date": "2026-09-14",
+                "scheduled_for": 1789390800,
+                "category": "overdue",
+                "answer": null,
+                "answered_at": null,
+                "cancelled_reason": null,
+                "subject": {
+                    "type": "contact",
+                    "id": "0b6d2f4e-8a13-4c57-9e02-6f3a1d8b7c45",
+                    "name": "Pam Beesly"
+                },
+                "age": null
+            },
+            "links": {
+                "reminder": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/pam-beesly/reminders/4e7b2c90-3d15-4a86-9f21-8b0c6e5d7a13",
+                "answer": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/pam-beesly/reminder-occurrences/a9d3f6e1-2b47-4c08-8e5a-17f4c0b9d262/answer"
+            }
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 25,
+        "total": 1
+    }
+}

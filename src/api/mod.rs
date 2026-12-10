@@ -5,15 +5,19 @@
 
 mod client;
 pub(crate) mod contacts;
+pub(crate) mod keep_in_touch;
 pub(crate) mod knowledge;
+pub(crate) mod life_events;
 pub(crate) mod me;
 pub(crate) mod relationships;
+pub(crate) mod reminders;
 mod types;
 pub(crate) mod vaults;
 
 pub(crate) use client::{Client, LARGEST_PAGE, Paging, has_more_pages};
 pub(crate) use types::{
-    ContactId, FolderId, NoteId, Patch, RelationshipId, RelationshipTypeId, SectionId, VaultId,
+    ContactId, FolderId, LifeEventId, LifeEventTypeId, NoteId, Patch, RelationshipId,
+    RelationshipTypeId, ReminderId, SectionId, VaultId,
 };
 
 use serde_json::{Map, Value};

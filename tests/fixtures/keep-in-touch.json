@@ -1,0 +1,64 @@
+{
+    "data": [
+        {
+            "type": "contact_rhythm",
+            "id": "b81e4d27-0c5a-4f93-8e16-7a3d92c5f0e4",
+            "attributes": {
+                "status": "overdue",
+                "frequency": "monthly",
+                "days": null,
+                "started_on": "2026-08-15",
+                "last_in_touch_on": "2026-09-01",
+                "next_on": "2026-10-01",
+                "effective_on": "2026-10-01",
+                "snoozed_until": null,
+                "overdue_days": 67
+            },
+            "contact": {
+                "id": "b81e4d27-0c5a-4f93-8e16-7a3d92c5f0e4",
+                "name": "Kevin Malone",
+                "links": {
+                    "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/kevin-malone",
+                    "web": "https://monica.test/vaults/dunder-mifflin/contacts/kevin-malone"
+                }
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/kevin-malone/rhythm",
+                "web": "https://monica.test/vaults/dunder-mifflin/keep-in-touch"
+            }
+        },
+        {
+            "type": "contact_rhythm",
+            "id": "3f8a2c61-9d47-4b05-a1e3-6c2d8f04b917",
+            "attributes": {
+                "status": "overdue",
+                "frequency": "monthly",
+                "days": null,
+                "started_on": "2026-09-01",
+                "last_in_touch_on": "2026-10-01",
+                "next_on": "2026-11-01",
+                "effective_on": "2026-11-01",
+                "snoozed_until": null,
+                "overdue_days": 36
+            },
+            "contact": {
+                "id": "3f8a2c61-9d47-4b05-a1e3-6c2d8f04b917",
+                "name": "Jim Halpert",
+                "links": {
+                    "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/jim-halpert",
+                    "web": "https://monica.test/vaults/dunder-mifflin/contacts/jim-halpert"
+                }
+            },
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/jim-halpert/rhythm",
+                "web": "https://monica.test/vaults/dunder-mifflin/keep-in-touch"
+            }
+        }
+    ],
+    "meta": {
+        "view": "needs_attention",
+        "page": 1,
+        "per_page": 25,
+        "total": 2
+    }
+}

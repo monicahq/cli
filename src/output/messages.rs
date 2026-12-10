@@ -73,6 +73,7 @@ pub(crate) const LABEL_VALUE: &str = "Value";
 pub(crate) const LABEL_TYPE: &str = "Type";
 pub(crate) const LABEL_ROLE_A: &str = "Role A";
 pub(crate) const LABEL_ROLE_B: &str = "Role B";
+pub(crate) const LABEL_CONTACT: &str = "Contact";
 pub(crate) const LABEL_CONTACT_A: &str = "Contact A";
 pub(crate) const LABEL_CONTACT_B: &str = "Contact B";
 pub(crate) const LABEL_STATUS: &str = "Status";
@@ -83,6 +84,27 @@ pub(crate) const LABEL_LISTS: &str = "Lists";
 pub(crate) const FOLDER_CREATED: &str = "The folder was created.";
 pub(crate) const NOTE_CREATED: &str = "The note was created.";
 pub(crate) const NOTE_UPDATED: &str = "The note was updated.";
+pub(crate) const LIFE_EVENT_CREATED: &str = "The life event was recorded.";
+pub(crate) const LIFE_EVENT_UPDATED: &str = "The life event was updated.";
+pub(crate) const REMINDER_CREATED: &str = "The reminder was set.";
+pub(crate) const REMINDER_UPDATED: &str = "The reminder was updated.";
+pub(crate) const CONTACT_SNOOZED: &str = "The keep in touch rhythm was snoozed.";
+pub(crate) const LABEL_DATE: &str = "Date";
+pub(crate) const LABEL_LOCATION: &str = "Location";
+pub(crate) const LABEL_NARRATIVE: &str = "What happened";
+pub(crate) const LABEL_KEY: &str = "Key";
+pub(crate) const LABEL_LABEL: &str = "Label";
+pub(crate) const LABEL_REQUIRED: &str = "Required";
+pub(crate) const LABEL_STARTS_ON: &str = "Starts on";
+pub(crate) const LABEL_CADENCE: &str = "Cadence";
+pub(crate) const LABEL_INTERVAL: &str = "Interval";
+pub(crate) const LABEL_TIME: &str = "Time";
+pub(crate) const LABEL_TIMEZONE: &str = "Timezone";
+pub(crate) const LABEL_NEXT_DATE: &str = "Next date";
+pub(crate) const LABEL_SUBJECT: &str = "About";
+pub(crate) const LABEL_CATEGORY: &str = "Category";
+pub(crate) const LABEL_NEXT_ON: &str = "Next";
+pub(crate) const LABEL_SNOOZED_UNTIL: &str = "Snoozed until";
 
 /// The sentence for a server error, naming the request so it can be found in Monica.
 pub(crate) fn server_failed(status: u16, request: Option<&str>) -> String {

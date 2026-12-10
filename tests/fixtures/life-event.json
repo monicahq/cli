@@ -1,0 +1,61 @@
+{
+    "data": {
+        "type": "life_event",
+        "id": "7c1e5a92-4b3d-4f80-a6e2-93d0b1c4f857",
+        "attributes": {
+            "name": "Lunch at Cugino’s",
+            "title": "Lunch at Cugino’s",
+            "life_event_type": {
+                "id": "b2f4d6a8-1c3e-4a5b-8d7f-0e9c2b4a6d81",
+                "name": "Meal"
+            },
+            "group": null,
+            "happened_on": "2026-10-09",
+            "date_precision": "day",
+            "ended_on": null,
+            "happened_at_time": "12:30",
+            "timezone": "America/New_York",
+            "duration_in_minutes": 60,
+            "narrative": "Michael insisted on paying, then asked for the receipt.",
+            "location": "Scranton",
+            "user_was_there": true,
+            "participants": [
+                {
+                    "id": "0d3f9b2e-6a41-4c7d-9e58-2b1a7c4e6f90",
+                    "name": "Pam Beesly",
+                    "position": 0,
+                    "role": null,
+                    "notes": null
+                },
+                {
+                    "id": "e5a8c1f3-7b29-4d06-8a4e-5c2d9f1b3a67",
+                    "name": "Jim Halpert",
+                    "position": 1,
+                    "role": null,
+                    "notes": null
+                }
+            ],
+            "entity_participants": [],
+            "fields": [
+                {
+                    "field_id": "412",
+                    "key": "dish",
+                    "label": "Dish",
+                    "type": "text",
+                    "row": null,
+                    "value": "Chicken parm",
+                    "is_hidden": false,
+                    "file": null
+                }
+            ],
+            "created_from": "api",
+            "deleted_at": null,
+            "created_at": 1791547200,
+            "updated_at": 1791547200
+        },
+        "links": {
+            "self": "https://monica.test/api/v1/vaults/dunder-mifflin/life-events/7c1e5a92-4b3d-4f80-a6e2-93d0b1c4f857",
+            "web": "https://monica.test/vaults/dunder-mifflin/contacts/pam-beesly"
+        }
+    }
+}

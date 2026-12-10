@@ -7,9 +7,12 @@ mod auth;
 mod confirm;
 mod contacts;
 pub(crate) mod input;
+mod keep_in_touch;
 mod knowledge;
+mod life_events;
 mod profiles;
 mod relationships;
+mod reminders;
 mod vaults;
 
 use std::path::PathBuf;
@@ -22,11 +25,16 @@ pub(crate) use confirm::{confirm, prompt_error};
 pub(crate) use contacts::{
     ClearNameOptions, ContactsCommand, CreateContact, NameOptions, SectionsCommand, UpdateContact,
 };
+pub(crate) use keep_in_touch::KeepInTouchCommand;
 pub(crate) use knowledge::{FoldersCommand, KnowledgeCommand, NoteOptions, NotesCommand};
+pub(crate) use life_events::{
+    CreateLifeEvent, LifeEventOptions, LifeEventTypesCommand, LifeEventsCommand, UpdateLifeEvent,
+};
 pub(crate) use profiles::ProfilesCommand;
 pub(crate) use relationships::{
     CreateRelationship, RelationshipTypesCommand, RelationshipsCommand,
 };
+pub(crate) use reminders::{CreateReminder, ReminderOptions, RemindersCommand, UpdateReminder};
 pub(crate) use vaults::VaultsCommand;
 
 use crate::api::{Client, Paging, VaultId};
@@ -104,6 +112,15 @@ pub(crate) enum Command {
     /// Keep folders and Markdown notes
     #[command(subcommand)]
     Knowledge(KnowledgeCommand),
+    /// Record life events with contacts
+    #[command(subcommand)]
+    LifeEvents(LifeEventsCommand),
+    /// List reminders and set reminders on contacts
+    #[command(subcommand)]
+    Reminders(RemindersCommand),
+    /// See whom to reach out to, and snooze a contact
+    #[command(subcommand)]
+    KeepInTouch(KeepInTouchCommand),
 }
 
 /// The paging options of a list command.
