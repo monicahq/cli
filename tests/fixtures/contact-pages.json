@@ -1,0 +1,358 @@
+{
+    "data": {
+        "type": "contact_pages",
+        "id": "c4a1f7b2-8e36-4d59-b0a7-2f5c9d81e364",
+        "attributes": {
+            "structure_version_id": 41,
+            "pages": [
+                {
+                    "id": "f2b8d6a4-1c3e-4a59-9b07-5e8d2c4a6f13",
+                    "key": "contact",
+                    "label": "Contact",
+                    "position": 1,
+                    "sections": [
+                        {
+                            "id": "31",
+                            "title": "Ways to reach",
+                            "position": 1,
+                            "fields": [
+                                {
+                                    "id": "118",
+                                    "key": "nickname",
+                                    "label": "Nickname",
+                                    "type": "text",
+                                    "is_required": false,
+                                    "is_sensitive": false,
+                                    "is_hidden": false,
+                                    "stores_value": true,
+                                    "help_text": null,
+                                    "value": "Pammy",
+                                    "value_label": null,
+                                    "unlabelled_value": null,
+                                    "input": {
+                                        "value": "Pammy",
+                                        "label_id": null,
+                                        "label_wording": null,
+                                        "year_is_unknown": false,
+                                        "month_is_unknown": false
+                                    },
+                                    "choices": null,
+                                    "address_lines": null,
+                                    "reminder": null,
+                                    "record": null,
+                                    "file": null,
+                                    "rows": null,
+                                    "offer": {
+                                        "items": [],
+                                        "takes_new_choices": false,
+                                        "min": null,
+                                        "max": null,
+                                        "accepted_mime_types": [],
+                                        "max_file_size": null,
+                                        "uploads_available": null,
+                                        "relation": null,
+                                        "rows_min": null,
+                                        "rows_max": null,
+                                        "takes_reminder": false,
+                                        "year_may_be_unknown": false,
+                                        "fields": null
+                                    },
+                                    "reminder_input": null
+                                },
+                                {
+                                    "id": "121",
+                                    "key": "partner",
+                                    "label": "Partner",
+                                    "type": "relation",
+                                    "is_required": false,
+                                    "is_sensitive": false,
+                                    "is_hidden": false,
+                                    "stores_value": true,
+                                    "help_text": null,
+                                    "value": "Jim Halpert",
+                                    "value_label": null,
+                                    "unlabelled_value": null,
+                                    "input": {
+                                        "value": "b7d2e9c4-3f18-4a6b-9e05-1c8a7f4d2b36",
+                                        "label_id": null,
+                                        "label_wording": null,
+                                        "year_is_unknown": false,
+                                        "month_is_unknown": false
+                                    },
+                                    "choices": null,
+                                    "address_lines": null,
+                                    "reminder": null,
+                                    "record": {
+                                        "type": "contact",
+                                        "id": "b7d2e9c4-3f18-4a6b-9e05-1c8a7f4d2b36",
+                                        "name": "Jim Halpert",
+                                        "initials": "JH",
+                                        "avatar_colour": "#3f5fd0",
+                                        "is_partial": false,
+                                        "entity_type": null
+                                    },
+                                    "file": null,
+                                    "rows": null,
+                                    "offer": {
+                                        "items": [],
+                                        "takes_new_choices": false,
+                                        "min": null,
+                                        "max": null,
+                                        "accepted_mime_types": [],
+                                        "max_file_size": null,
+                                        "uploads_available": null,
+                                        "relation": {
+                                            "target": "contact"
+                                        },
+                                        "rows_min": null,
+                                        "rows_max": null,
+                                        "takes_reminder": false,
+                                        "year_may_be_unknown": false,
+                                        "fields": null
+                                    },
+                                    "reminder_input": null
+                                },
+                                {
+                                    "id": "122",
+                                    "key": "portfolio",
+                                    "label": "Portfolio",
+                                    "type": "file",
+                                    "is_required": false,
+                                    "is_sensitive": false,
+                                    "is_hidden": false,
+                                    "stores_value": true,
+                                    "help_text": null,
+                                    "value": null,
+                                    "value_label": null,
+                                    "unlabelled_value": null,
+                                    "input": null,
+                                    "choices": null,
+                                    "address_lines": null,
+                                    "reminder": null,
+                                    "record": null,
+                                    "file": {
+                                        "id": "e1c5a8f2-7d49-4b03-a6e8-5f2b9c1d7a40",
+                                        "name": "portfolio.pdf",
+                                        "url": "https://monica.test/vaults/dunder-mifflin/files/e1c5a8f2-7d49-4b03-a6e8-5f2b9c1d7a40",
+                                        "mime_type": "application/pdf",
+                                        "size": 245760,
+                                        "content": "https://monica.test/api/v1/vaults/9d4f1c2e-7b3a-4f88-9a2d-6c1e5b0f7a31/contacts/c4a1f7b2-8e36-4d59-b0a7-2f5c9d81e364/files/e1c5a8f2-7d49-4b03-a6e8-5f2b9c1d7a40/content"
+                                    },
+                                    "rows": null,
+                                    "offer": {
+                                        "items": [],
+                                        "takes_new_choices": false,
+                                        "min": null,
+                                        "max": null,
+                                        "accepted_mime_types": [
+                                            "application/pdf"
+                                        ],
+                                        "max_file_size": 10485760,
+                                        "uploads_available": true,
+                                        "relation": null,
+                                        "rows_min": null,
+                                        "rows_max": null,
+                                        "takes_reminder": false,
+                                        "year_may_be_unknown": false,
+                                        "fields": null
+                                    },
+                                    "reminder_input": null
+                                },
+                                {
+                                    "id": "123",
+                                    "key": "reach-help",
+                                    "label": "Help",
+                                    "type": "help",
+                                    "is_required": false,
+                                    "is_sensitive": false,
+                                    "is_hidden": false,
+                                    "stores_value": false,
+                                    "help_text": "The desk phone rings at reception first.",
+                                    "value": null,
+                                    "value_label": null,
+                                    "unlabelled_value": null,
+                                    "input": null,
+                                    "choices": null,
+                                    "address_lines": null,
+                                    "reminder": null,
+                                    "record": null,
+                                    "file": null,
+                                    "rows": null,
+                                    "offer": null,
+                                    "reminder_input": null
+                                },
+                                {
+                                    "id": "119",
+                                    "key": "phone_numbers",
+                                    "label": "Phone numbers",
+                                    "type": "repeater",
+                                    "is_required": false,
+                                    "is_sensitive": false,
+                                    "is_hidden": false,
+                                    "stores_value": true,
+                                    "help_text": null,
+                                    "value": null,
+                                    "value_label": null,
+                                    "unlabelled_value": null,
+                                    "input": null,
+                                    "choices": null,
+                                    "address_lines": null,
+                                    "reminder": null,
+                                    "record": null,
+                                    "file": null,
+                                    "rows": [
+                                        {
+                                            "id": 77,
+                                            "position": 1,
+                                            "fields": [
+                                                {
+                                                    "id": "120",
+                                                    "key": "number",
+                                                    "label": "Number",
+                                                    "type": "phone",
+                                                    "is_required": false,
+                                                    "is_sensitive": false,
+                                                    "is_hidden": false,
+                                                    "stores_value": true,
+                                                    "help_text": null,
+                                                    "value": "+1 570 555 0100 (Mobile)",
+                                                    "value_label": "Mobile",
+                                                    "unlabelled_value": "+1 570 555 0100",
+                                                    "input": {
+                                                        "value": "+1 570 555 0100",
+                                                        "label_id": 4,
+                                                        "label_wording": null,
+                                                        "year_is_unknown": false,
+                                                        "month_is_unknown": false
+                                                    },
+                                                    "choices": null,
+                                                    "address_lines": null,
+                                                    "reminder": null,
+                                                    "record": null,
+                                                    "file": null,
+                                                    "rows": null,
+                                                    "offer": {
+                                                        "items": [
+                                                            {
+                                                                "id": 4,
+                                                                "label": "Mobile",
+                                                                "is_active": true,
+                                                                "takes_wording": false
+                                                            },
+                                                            {
+                                                                "id": 5,
+                                                                "label": "Work",
+                                                                "is_active": true,
+                                                                "takes_wording": false
+                                                            },
+                                                            {
+                                                                "id": 6,
+                                                                "label": "Other",
+                                                                "is_active": true,
+                                                                "takes_wording": true
+                                                            }
+                                                        ],
+                                                        "takes_new_choices": false,
+                                                        "min": null,
+                                                        "max": null,
+                                                        "accepted_mime_types": [],
+                                                        "max_file_size": null,
+                                                        "uploads_available": null,
+                                                        "relation": null,
+                                                        "rows_min": null,
+                                                        "rows_max": null,
+                                                        "takes_reminder": false,
+                                                        "year_may_be_unknown": false,
+                                                        "fields": null
+                                                    },
+                                                    "reminder_input": null
+                                                }
+                                            ]
+                                        }
+                                    ],
+                                    "offer": {
+                                        "items": [],
+                                        "takes_new_choices": false,
+                                        "min": null,
+                                        "max": null,
+                                        "accepted_mime_types": [],
+                                        "max_file_size": null,
+                                        "uploads_available": null,
+                                        "relation": null,
+                                        "rows_min": null,
+                                        "rows_max": null,
+                                        "takes_reminder": false,
+                                        "year_may_be_unknown": false,
+                                        "fields": [
+                                            {
+                                                "id": "120",
+                                                "key": "number",
+                                                "label": "Number",
+                                                "type": "phone",
+                                                "is_required": false,
+                                                "is_sensitive": false,
+                                                "is_hidden": false,
+                                                "stores_value": true,
+                                                "help_text": null,
+                                                "value": null,
+                                                "value_label": null,
+                                                "unlabelled_value": null,
+                                                "input": null,
+                                                "choices": null,
+                                                "address_lines": null,
+                                                "reminder": null,
+                                                "record": null,
+                                                "file": null,
+                                                "rows": null,
+                                                "offer": {
+                                                    "items": [
+                                                        {
+                                                            "id": 4,
+                                                            "label": "Mobile",
+                                                            "is_active": true,
+                                                            "takes_wording": false
+                                                        },
+                                                        {
+                                                            "id": 5,
+                                                            "label": "Work",
+                                                            "is_active": true,
+                                                            "takes_wording": false
+                                                        },
+                                                        {
+                                                            "id": 6,
+                                                            "label": "Other",
+                                                            "is_active": true,
+                                                            "takes_wording": true
+                                                        }
+                                                    ],
+                                                    "takes_new_choices": false,
+                                                    "min": null,
+                                                    "max": null,
+                                                    "accepted_mime_types": [],
+                                                    "max_file_size": null,
+                                                    "uploads_available": null,
+                                                    "relation": null,
+                                                    "rows_min": null,
+                                                    "rows_max": null,
+                                                    "takes_reminder": false,
+                                                    "year_may_be_unknown": false,
+                                                    "fields": null
+                                                },
+                                                "reminder_input": null
+                                            }
+                                        ]
+                                    },
+                                    "reminder_input": null
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        "links": {
+            "self": "https://monica.test/api/v1/vaults/9d4f1c2e-7b3a-4f88-9a2d-6c1e5b0f7a31/contacts/c4a1f7b2-8e36-4d59-b0a7-2f5c9d81e364/pages",
+            "web": "https://monica.test/vaults/dunder-mifflin/contacts/pam-beesly"
+        }
+    }
+}

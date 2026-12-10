@@ -3,6 +3,11 @@
 
 //! A mock Monica, an empty configuration directory, and the `monica` command pointed at both.
 
+#![expect(
+    dead_code,
+    reason = "each test file uses some of these helpers, never all"
+)]
+
 use std::path::Path;
 
 use assert_cmd::Command;
@@ -39,13 +44,48 @@ impl Monica {
 
     /// Answers `GET /api/v1/{route}` with a fixture of `tests/fixtures`, to the canary key only.
     pub(crate) async fn answers(&self, route: &str, fixture: &str) {
-        let body = std::fs::read_to_string(Path::new("tests/fixtures").join(fixture)).unwrap();
+        let body = self::fixture(fixture);
         Mock::given(method("GET"))
             .and(path(format!("/api/v1/{route}")))
             .and(header("authorization", format!("Bearer {CANARY}").as_str()))
             .respond_with(ResponseTemplate::new(200).set_body_raw(body, "application/json"))
             .mount(&self.server)
             .await;
+    }
+
+    /// Answers `{verb} /api/v1/{route}` with `status` and a fixture, or no body, to the canary key
+    /// only, and fails the test unless it is called exactly `times` times.
+    pub(crate) async fn accepts(
+        &self,
+        verb: &str,
+        route: &str,
+        status: u16,
+        fixture: Option<&str>,
+        times: u64,
+    ) {
+        let mut answer = ResponseTemplate::new(status);
+        if let Some(fixture) = fixture {
+            answer = answer.set_body_raw(self::fixture(fixture), "application/json");
+        }
+        Mock::given(method(verb))
+            .and(path(format!("/api/v1/{route}")))
+            .and(header("authorization", format!("Bearer {CANARY}").as_str()))
+            .respond_with(answer)
+            .expect(times)
+            .mount(&self.server)
+            .await;
+    }
+
+    /// The body of the first request Monica received, empty when it received none.
+    pub(crate) async fn received_body(&self) -> Vec<u8> {
+        self.server
+            .received_requests()
+            .await
+            .unwrap_or_default()
+            .into_iter()
+            .next()
+            .map(|request| request.body)
+            .unwrap_or_default()
     }
 
     /// The process, with the canary key, this instance and this directory. The rest of the
@@ -77,6 +117,11 @@ impl Monica {
     pub(crate) fn configuration(&self) -> String {
         std::fs::read_to_string(self.directory.path().join("config.toml")).unwrap_or_default()
     }
+}
+
+/// A fixture of `tests/fixtures`, a real answer of Monica.
+pub(crate) fn fixture(name: &str) -> String {
+    std::fs::read_to_string(Path::new("tests/fixtures").join(name)).unwrap()
 }
 
 /// Fails when the canary key appears in what the command printed.

@@ -1,0 +1,66 @@
+{
+    "data": {
+        "type": "contact",
+        "id": "c4a1f7b2-8e36-4d59-b0a7-2f5c9d81e364",
+        "attributes": {
+            "slug": "pam-beesly",
+            "name": "Pam Beesly",
+            "formatted_name": null,
+            "name_representations": [
+                {
+                    "id": "0e6d3b1a-52c7-4f9e-8a41-b7d2c96f0e13",
+                    "kind": "written",
+                    "language": null,
+                    "script": null,
+                    "phonetic_system": null,
+                    "formatted_name": null,
+                    "prefix": null,
+                    "given_name": "Pam",
+                    "additional_name": null,
+                    "family_name": "Beesly",
+                    "suffix": null,
+                    "name_order": "given_first",
+                    "position": 1,
+                    "is_display": true
+                }
+            ],
+            "prefix": null,
+            "first_name": "Pam",
+            "middle_name": null,
+            "last_name": "Beesly",
+            "suffix": null,
+            "maiden_name": null,
+            "nickname": "Pammy",
+            "name_order": "given_first",
+            "initials": "PB",
+            "avatar_colour": "#0ea5e9",
+            "avatar": {
+                "id": "3f6c1d90-4b27-4e85-a1c3-9d720f5b8e46",
+                "url": "https://monica.test/api/v1/vaults/9d4f1c2e-7b3a-4f88-9a2d-6c1e5b0f7a31/files/3f6c1d90-4b27-4e85-a1c3-9d720f5b8e46"
+            },
+            "is_favourite": true,
+            "is_archived": false,
+            "is_partial": false,
+            "is_me": false,
+            "age": 36,
+            "next_birthday_on": "2026-03-14",
+            "structure_version_id": 4,
+            "template_name": "Default contact",
+            "categories": [
+                {
+                    "id": 12,
+                    "label": "Colleague"
+                }
+            ],
+            "last_life_event_at": null,
+            "created_at": 1756252800,
+            "last_interaction_at": null,
+            "last_consulted_at": 1756339200,
+            "updated_at": 1756339200
+        },
+        "links": {
+            "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/pam-beesly",
+            "web": "https://monica.test/vaults/dunder-mifflin/contacts/pam-beesly"
+        }
+    }
+}

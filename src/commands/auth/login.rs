@@ -3,13 +3,11 @@
 
 //! `monica auth login`: check a key against `GET /me`, then keep it in the keychain.
 
-use std::io;
-
 use secrecy::SecretString;
 use serde_json::Value;
 
 use crate::api::{self, Client};
-use crate::cli::{self, Context, LoginArguments};
+use crate::cli::{self, Context, LoginArguments, prompt_error};
 use crate::commands::block_on;
 use crate::config::{self, CLOUD_URL, InstanceUrl, Profile};
 use crate::error::Error;
@@ -110,15 +108,6 @@ fn ask_key() -> Result<SecretString, Error> {
         .map_err(prompt_error)
 }
 
-fn prompt_error(error: dialoguer::Error) -> Error {
-    match error {
-        dialoguer::Error::IO(error) if error.kind() == io::ErrorKind::Interrupted => {
-            Error::Interrupted
-        }
-        dialoguer::Error::IO(_) => cli::Error::Prompt.into(),
-    }
-}
-
 /// Points the profile at the instance, keeping its vault when the instance did not change.
 fn record_profile(context: &mut Context, instance: &InstanceUrl) -> Result<(), Error> {
     let origin = instance.origin();
@@ -187,15 +176,6 @@ mod tests {
             .await;
 
         server
-    }
-
-    #[test]
-    fn it_ends_with_130_when_a_question_is_interrupted() {
-        let interrupted = dialoguer::Error::IO(io::Error::from(io::ErrorKind::Interrupted));
-        let broken = dialoguer::Error::IO(io::Error::from(io::ErrorKind::BrokenPipe));
-
-        assert_eq!(prompt_error(interrupted).exit_code(), 130);
-        assert_eq!(prompt_error(broken).exit_code(), 1);
     }
 
     #[tokio::test]
