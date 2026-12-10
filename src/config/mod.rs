@@ -29,6 +29,7 @@ pub(crate) enum Error {
     #[error("{} {} ({reason})", messages::CONFIGURATION_UNWRITABLE, path.display())]
     Unwritable { path: PathBuf, reason: String },
     /// The configuration file or its directory can be changed by other users.
+    #[cfg(unix)]
     #[error("{}", messages::configuration_too_open(&.0.display().to_string()))]
     TooOpen(PathBuf),
     /// An instance address that is not accepted.
@@ -56,9 +57,10 @@ impl Error {
             Self::NoDirectory
             | Self::Unreadable { .. }
             | Self::Unwritable { .. }
-            | Self::TooOpen(_)
             | Self::KeychainUnavailable
             | Self::Keychain(_) => 1,
+            #[cfg(unix)]
+            Self::TooOpen(_) => 1,
         }
     }
 }

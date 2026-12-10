@@ -256,11 +256,8 @@ async fn it_ends_quietly_with_success_when_the_reader_closes_the_pipe() {
     let monica = Monica::start().await;
     monica.answers("vaults", "vaults.json").await;
 
-    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_monica"))
-        .env_clear()
-        .env("MONICA_URL", monica.server.uri())
-        .env("MONICA_API_KEY", CANARY)
-        .env("MONICA_CONFIG_DIR", monica.directory.path())
+    let mut child = monica
+        .process()
         .args(["vaults", "list"])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

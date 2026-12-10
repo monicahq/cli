@@ -139,7 +139,9 @@ pub(crate) fn load(directory: &Path) -> Result<Configuration, Error> {
     if !path.exists() {
         return Ok(Configuration::default());
     }
+    #[cfg(unix)]
     refuse_open_permissions(directory)?;
+    #[cfg(unix)]
     refuse_open_permissions(&path)?;
 
     let text = fs::read_to_string(&path).map_err(|source| Error::Unreadable {
@@ -162,6 +164,7 @@ pub(crate) fn save(directory: &Path, configuration: &Configuration) -> Result<()
     };
 
     create_private_directory(directory).map_err(|source| unwritable(source.to_string()))?;
+    #[cfg(unix)]
     refuse_open_permissions(directory)?;
     let text = toml::to_string(configuration).map_err(|source| unwritable(source.to_string()))?;
 
@@ -204,11 +207,6 @@ fn refuse_open_permissions(path: &Path) -> Result<(), Error> {
         return Err(Error::TooOpen(path.to_path_buf()));
     }
 
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn refuse_open_permissions(_path: &Path) -> Result<(), Error> {
     Ok(())
 }
 

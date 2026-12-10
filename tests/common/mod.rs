@@ -6,12 +6,22 @@
 use std::path::Path;
 
 use assert_cmd::Command;
-use assert_cmd::cargo::cargo_bin_cmd;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 /// The key every test signs in with; it must appear in no output.
 pub(crate) const CANARY: &str = "sk-canary-dunder-mifflin";
+
+/// The variables the CLI reads, removed so the developer's own never reach a test.
+const VARIABLES: [&str; 7] = [
+    "MONICA_URL",
+    "MONICA_API_KEY",
+    "MONICA_PROFILE",
+    "MONICA_VAULT",
+    "MONICA_CONFIG_DIR",
+    "NO_COLOR",
+    "COLUMNS",
+];
 
 /// A mock Monica and a configuration directory of its own.
 pub(crate) struct Monica {
@@ -38,16 +48,24 @@ impl Monica {
             .await;
     }
 
-    /// The command, with the canary key, this instance, this directory, and nothing from the real environment.
-    pub(crate) fn command(&self) -> Command {
-        let mut command = cargo_bin_cmd!("monica");
-        command
-            .env_clear()
+    /// The process, with the canary key, this instance and this directory. The rest of the
+    /// environment stays: Windows needs it to open a socket, and coverage to record the run.
+    pub(crate) fn process(&self) -> std::process::Command {
+        let mut process = std::process::Command::new(env!("CARGO_BIN_EXE_monica"));
+        for variable in VARIABLES {
+            process.env_remove(variable);
+        }
+        process
             .env("MONICA_URL", self.server.uri())
             .env("MONICA_API_KEY", CANARY)
             .env("MONICA_CONFIG_DIR", self.directory.path());
 
-        command
+        process
+    }
+
+    /// [`Self::process`], ready for assertions.
+    pub(crate) fn command(&self) -> Command {
+        Command::from_std(self.process())
     }
 
     /// Writes a configuration file, as `monica` itself would.
