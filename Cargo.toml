@@ -9,6 +9,9 @@ repository = "https://github.com/monicahq/cli"
 homepage = "https://www.monicahq.com"
 publish = false
 
+[package.metadata.dist]
+dist = true
+
 [[bin]]
 name = "monica"
 path = "src/main.rs"
@@ -59,6 +62,9 @@ unwrap_used = "deny"
 [profile.mutants]
 inherits = "test"
 debug = "none"
+
+[profile.dist]
+inherits = "release"
 
 [profile.release]
 codegen-units = 1

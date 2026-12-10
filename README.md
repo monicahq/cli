@@ -15,15 +15,15 @@ self hosted instance, and it can do what the API key it is given can do, nothing
 ## Install
 
 Every release publishes standalone binaries for macOS (arm64 and x86_64), Linux (arm64 and x86_64)
-and Windows (x86_64), with their SHA-256 checksums.
+and Windows (x86_64), with their SHA-256 checksums and a build provenance attestation.
+
+Download the archive of your platform from the [releases](https://github.com/monicahq/cli/releases),
+check it, and put `monica` on your `PATH`. No runtime is needed.
 
 ```sh
-brew install monicahq/tap/monica            # macOS and Linux, with Homebrew
+sha256sum --check monica-cli-x86_64-unknown-linux-gnu.tar.xz.sha256
+gh attestation verify monica-cli-x86_64-unknown-linux-gnu.tar.xz --repo monicahq/cli
 ```
-
-Or download the archive of your platform from the
-[releases](https://github.com/monicahq/cli/releases), check it against its checksum, and put
-`monica` on your `PATH`. No runtime is needed.
 
 To build it from source, with Rust installed:
 
@@ -32,6 +32,9 @@ cargo install --locked --git https://github.com/monicahq/cli
 ```
 
 ### Shell completion
+
+Each release also carries the scripts (`monica.bash`, `_monica`, `monica.fish`). Or write them
+with the CLI itself:
 
 ```sh
 monica completions bash > ~/.local/share/bash-completion/completions/monica
