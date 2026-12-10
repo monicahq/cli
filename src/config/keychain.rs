@@ -84,33 +84,20 @@ fn keychain_error(error: &keyring_core::Error) -> Error {
     }
 }
 
-#[cfg(target_os = "macos")]
 fn platform_store() -> Result<Arc<CredentialStore>, Error> {
-    let store: Arc<CredentialStore> = apple_native_keyring_store::keychain::Store::new()
-        .map_err(|error| keychain_error(&error))?;
+    #[cfg(target_os = "macos")]
+    let store = apple_native_keyring_store::keychain::Store::new();
+    #[cfg(target_os = "windows")]
+    let store = windows_native_keyring_store::store::Store::new();
+    #[cfg(target_os = "linux")]
+    let store = zbus_secret_service_keyring_store::store::Store::new();
+    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    let store: Result<Arc<CredentialStore>, keyring_core::Error> =
+        Err(keyring_core::Error::NoDefaultStore);
 
-    Ok(store)
-}
-
-#[cfg(target_os = "windows")]
-fn platform_store() -> Result<Arc<CredentialStore>, Error> {
-    let store: Arc<CredentialStore> = windows_native_keyring_store::store::Store::new()
-        .map_err(|error| keychain_error(&error))?;
-
-    Ok(store)
-}
-
-#[cfg(target_os = "linux")]
-fn platform_store() -> Result<Arc<CredentialStore>, Error> {
-    let store: Arc<CredentialStore> = zbus_secret_service_keyring_store::store::Store::new()
-        .map_err(|error| keychain_error(&error))?;
-
-    Ok(store)
-}
-
-#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
-fn platform_store() -> Result<Arc<CredentialStore>, Error> {
-    Err(Error::KeychainUnavailable)
+    store
+        .map(|store| -> Arc<CredentialStore> { store })
+        .map_err(|error| keychain_error(&error))
 }
 
 #[cfg(test)]
@@ -120,6 +107,11 @@ mod tests {
 
     fn scranton() -> InstanceUrl {
         InstanceUrl::parse("https://monica.dundermifflin.com").unwrap()
+    }
+
+    #[test]
+    fn it_shows_nothing_of_the_store_when_debugged() {
+        assert_eq!(format!("{:?}", Keychain::in_memory()), "Keychain { .. }");
     }
 
     #[test]

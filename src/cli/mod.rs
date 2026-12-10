@@ -381,7 +381,10 @@ mod tests {
         let context =
             context(&directory, None, Environment::default()).with_keychain(keychain.clone());
 
-        assert_eq!(context.client().unwrap_err().exit_code(), 3);
+        assert_eq!(
+            context.client().err().map(|error| error.exit_code()),
+            Some(3)
+        );
         assert_eq!(
             keychain.key(&scranton).unwrap().unwrap().expose_secret(),
             "sk-canary-dunder-mifflin"

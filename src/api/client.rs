@@ -54,15 +54,6 @@ pub(crate) struct Client {
     body_limit: usize,
 }
 
-impl std::fmt::Debug for Client {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter
-            .debug_struct("Client")
-            .field("base", &self.base.as_str())
-            .finish_non_exhaustive()
-    }
-}
-
 /// What came back from one request, before it is decoded.
 struct Reply {
     status: StatusCode,
@@ -188,10 +179,6 @@ impl Client {
             .and_then(|seconds| seconds.trim().parse().ok())
             .map(Duration::from_secs);
 
-        let declared = response.content_length().unwrap_or_default();
-        if usize::try_from(declared).map_or(true, |declared| declared > self.body_limit) {
-            return Err(Error::BodyTooLarge);
-        }
         let mut body = Vec::new();
         while let Some(chunk) = response.chunk().await.map_err(network_error)? {
             if body.len() + chunk.len() > self.body_limit {
@@ -373,6 +360,58 @@ mod tests {
         assert!(body.is_ok());
     }
 
+    #[test]
+    fn it_reads_at_most_32_mebibytes() {
+        assert_eq!(BODY_LIMIT, 33_554_432);
+    }
+
+    #[tokio::test]
+    async fn it_reads_an_answer_of_exactly_the_limit() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_string(format!("\"{}\"", "x".repeat(1022))),
+            )
+            .mount(&server)
+            .await;
+        let mut client = client(&server);
+        client.body_limit = 1024;
+
+        let body = client.get(&["vaults"], &[]).await;
+
+        assert!(body.is_ok());
+    }
+
+    #[tokio::test]
+    async fn it_answers_nothing_for_an_empty_body() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(204))
+            .mount(&server)
+            .await;
+
+        let body = client(&server).get(&["vaults"], &[]).await.unwrap();
+
+        assert_eq!(body, Value::Null);
+    }
+
+    #[test]
+    fn it_doubles_the_wait_at_each_attempt_when_the_api_names_none() {
+        let instance = InstanceUrl::parse("https://monica.dundermifflin.com").unwrap();
+        let client = Client::new(&instance, &SecretString::from(CANARY), false).unwrap();
+        let reply = Reply {
+            status: StatusCode::SERVICE_UNAVAILABLE,
+            request_id: None,
+            location: None,
+            retry_after: None,
+            body: Vec::new(),
+        };
+
+        assert_eq!(client.wait(&reply, 0), Some(Duration::from_secs(1)));
+        assert_eq!(client.wait(&reply, 2), Some(Duration::from_secs(4)));
+        assert_eq!(client.wait(&reply, 6), None);
+    }
+
     #[tokio::test]
     async fn it_reads_again_after_a_503() {
         let server = MockServer::start().await;
@@ -397,6 +436,7 @@ mod tests {
         let server = MockServer::start().await;
         Mock::given(method("GET"))
             .respond_with(ResponseTemplate::new(502).insert_header("x-request-id", "01JREQ"))
+            .up_to_n_times(4)
             .expect(4)
             .mount(&server)
             .await;
@@ -535,9 +575,13 @@ mod tests {
         let first = json!({"data": [1, 2], "meta": {"page": 1, "per_page": 2, "total": 3}});
         let last = json!({"data": [3], "meta": {"page": 2, "per_page": 2, "total": 3}});
         let unpaged = json!({"data": [1, 2]});
+        let emptied = json!({"data": [], "meta": {"page": 1, "per_page": 2, "total": 3}});
+        let exact = json!({"data": [1, 2], "meta": {"page": 1, "per_page": 2, "total": 2}});
 
         assert!(has_more_pages(&first, 1));
         assert!(!has_more_pages(&last, 2));
         assert!(!has_more_pages(&unpaged, 1));
+        assert!(!has_more_pages(&emptied, 1));
+        assert!(!has_more_pages(&exact, 1));
     }
 }

@@ -61,8 +61,7 @@ impl InstanceUrl {
         match url.scheme() {
             "https" => {}
             "http" if is_loopback(url.host().as_ref()) => {}
-            "http" => return Err(refuse("only https is accepted outside this computer")),
-            _ => return Err(refuse("only https is accepted")),
+            _ => return Err(refuse("only https is accepted, or http on this computer")),
         }
         if !url.username().is_empty() || url.password().is_some() {
             return Err(refuse("it must not carry a user name or a password"));
@@ -179,19 +178,13 @@ pub(crate) fn save(directory: &Path, configuration: &Configuration) -> Result<()
     Ok(())
 }
 
-#[cfg(unix)]
 fn create_private_directory(directory: &Path) -> std::io::Result<()> {
-    use std::os::unix::fs::DirBuilderExt;
+    let mut builder = fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
 
-    fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(directory)
-}
-
-#[cfg(not(unix))]
-fn create_private_directory(directory: &Path) -> std::io::Result<()> {
-    fs::create_dir_all(directory)
+    builder.create(directory)
 }
 
 /// Refuses a file or a directory that the group or other users can write: they would choose where the key goes.
@@ -214,6 +207,20 @@ fn refuse_open_permissions(path: &Path) -> Result<(), Error> {
 #[expect(clippy::unwrap_used, reason = "test")]
 mod tests {
     use super::*;
+
+    #[test]
+    fn it_accepts_plain_http_on_this_computer_only() {
+        assert!(InstanceUrl::parse("http://localhost:8080").is_ok());
+        assert!(InstanceUrl::parse("http://127.0.0.1:8080").is_ok());
+        assert!(InstanceUrl::parse("http://[::1]:8080").is_ok());
+        assert!(InstanceUrl::parse("http://[::2]:8080").is_err());
+        assert!(InstanceUrl::parse("http://monica.dundermifflin.com").is_err());
+    }
+
+    #[test]
+    fn it_refuses_a_user_name_without_a_password() {
+        assert!(InstanceUrl::parse("https://michael@monica.dundermifflin.com").is_err());
+    }
 
     #[test]
     fn it_accepts_an_https_instance_and_keeps_its_origin() {

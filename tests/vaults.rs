@@ -59,6 +59,7 @@ async fn it_reads_every_page_into_one_array() {
                 "data": [{"type": "vault", "id": name, "attributes": {"name": name}}],
                 "meta": {"page": page.parse::<u32>().unwrap(), "per_page": 1, "total": 2}
             })))
+            .up_to_n_times(1)
             .expect(1)
             .mount(&monica.server)
             .await;
@@ -284,4 +285,105 @@ async fn it_shows_a_vault_one_value_per_line() {
     let printed = String::from_utf8_lossy(&output.stdout);
     assert!(printed.starts_with("Name         Dunder Mifflin\n"));
     assert!(printed.contains("Link         https://my.monicahq.com/vaults/dunder-mifflin"));
+}
+
+async fn two_pages(monica: &Monica) {
+    for (page, name) in [("1", "Dunder Mifflin"), ("2", "Schrute Farms")] {
+        Mock::given(method("GET"))
+            .and(path("/api/v1/vaults"))
+            .and(query_param("page", page))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "data": [{"type": "vault", "id": name, "attributes": {"name": name}}],
+                "meta": {"page": page.parse::<u32>().unwrap(), "per_page": 1, "total": 2}
+            })))
+            .up_to_n_times(1)
+            .mount(&monica.server)
+            .await;
+    }
+}
+
+#[tokio::test]
+async fn it_prints_every_page_under_one_header() {
+    let monica = Monica::start().await;
+    two_pages(&monica).await;
+
+    let output = monica
+        .command()
+        .args(["vaults", "list", "--all", "--limit", "1"])
+        .output()
+        .unwrap();
+
+    let printed = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(printed.matches("Name").count(), 1);
+    assert!(printed.contains("Dunder Mifflin"));
+    assert!(printed.contains("Schrute Farms"));
+    assert_eq!(String::from_utf8_lossy(&output.stderr), "");
+}
+
+#[tokio::test]
+async fn it_says_nothing_was_found_after_reading_every_page() {
+    let monica = Monica::start().await;
+    Mock::given(method("GET"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(
+                json!({"data": [], "meta": {"page": 1, "per_page": 100, "total": 0}}),
+            ),
+        )
+        .mount(&monica.server)
+        .await;
+
+    let output = monica
+        .command()
+        .args(["vaults", "list", "--all"])
+        .output()
+        .unwrap();
+
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "");
+    assert_eq!(String::from_utf8_lossy(&output.stderr), "Nothing found.\n");
+}
+
+#[tokio::test]
+async fn it_confirms_the_choice_of_a_vault_unless_asked_not_to() {
+    let monica = Monica::start().await;
+    monica.answers("vaults/dunder-mifflin", "vault.json").await;
+
+    let confirmed = monica
+        .command()
+        .args(["vaults", "use", "dunder-mifflin"])
+        .output()
+        .unwrap();
+    let quiet = monica
+        .command()
+        .args(["vaults", "use", "dunder-mifflin", "--quiet"])
+        .output()
+        .unwrap();
+    let json = monica
+        .command()
+        .args(["vaults", "use", "dunder-mifflin", "--json"])
+        .output()
+        .unwrap();
+
+    assert!(String::from_utf8_lossy(&confirmed.stderr).contains("Dunder Mifflin"));
+    assert_eq!(String::from_utf8_lossy(&quiet.stderr), "");
+    assert_eq!(String::from_utf8_lossy(&json.stderr), "");
+}
+
+#[cfg(target_os = "linux")]
+#[tokio::test]
+async fn it_exits_with_code_1_when_the_output_cannot_be_written() {
+    let monica = Monica::start().await;
+    monica.answers("vaults", "vaults.json").await;
+    let full = std::fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .unwrap();
+
+    let output = monica
+        .process()
+        .args(["vaults", "list"])
+        .stdout(full)
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(1));
 }

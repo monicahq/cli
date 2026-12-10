@@ -89,6 +89,14 @@ mod tests {
     }
 
     #[test]
+    fn it_reports_any_other_failure_to_write_the_output() {
+        let error = Error::Output(io::Error::from(io::ErrorKind::StorageFull));
+
+        assert_eq!(error.exit_code(), 1);
+        assert!(!error.is_silent());
+    }
+
+    #[test]
     fn it_ends_with_130_on_ctrl_c() {
         assert_eq!(Error::Interrupted.exit_code(), 130);
     }

@@ -43,11 +43,20 @@ pub(crate) struct Mode {
 impl Mode {
     /// Reads the options, `NO_COLOR`, `COLUMNS` and the terminal state of the three standard streams.
     pub(crate) fn detect(global: &GlobalOptions, environment: &Environment) -> Self {
-        let terminal = io::stdout().is_terminal();
-        let interactive = !global.no_interaction
-            && terminal
-            && io::stdin().is_terminal()
-            && io::stderr().is_terminal();
+        let terminals = Terminals {
+            stdin: io::stdin().is_terminal(),
+            stdout: io::stdout().is_terminal(),
+            stderr: io::stderr().is_terminal(),
+        };
+
+        Self::new(global, environment, terminals)
+    }
+
+    /// Settles the mode for the given terminal state.
+    fn new(global: &GlobalOptions, environment: &Environment, terminals: Terminals) -> Self {
+        let terminal = terminals.stdout;
+        let interactive =
+            !global.no_interaction && terminals.stdin && terminals.stdout && terminals.stderr;
 
         Self {
             json: global.json,
@@ -64,20 +73,19 @@ impl Mode {
     }
 }
 
+/// Which standard streams are a terminal.
+#[derive(Debug, Clone, Copy)]
+struct Terminals {
+    stdin: bool,
+    stdout: bool,
+    stderr: bool,
+}
+
 /// The buffered, locked stdout of the process.
 pub(crate) struct Output {
     stdout: BufWriter<StdoutLock<'static>>,
     mode: Mode,
     array_items: Option<usize>,
-}
-
-impl std::fmt::Debug for Output {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter
-            .debug_struct("Output")
-            .field("mode", &self.mode)
-            .finish_non_exhaustive()
-    }
 }
 
 impl Output {
@@ -171,4 +179,100 @@ impl Output {
 pub(crate) fn diagnostic(message: &str) {
     let mut stderr = io::stderr().lock();
     let _ignored = writeln!(stderr, "{message}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EVERY_TERMINAL: Terminals = Terminals {
+        stdin: true,
+        stdout: true,
+        stderr: true,
+    };
+
+    fn global() -> GlobalOptions {
+        GlobalOptions {
+            json: false,
+            profile: None,
+            vault: None,
+            no_interaction: false,
+            quiet: false,
+            verbose: false,
+            no_color: false,
+        }
+    }
+
+    #[test]
+    fn it_asks_questions_only_when_the_three_streams_are_a_terminal() {
+        let environment = Environment::default();
+        let piped_in = Terminals {
+            stdin: false,
+            ..EVERY_TERMINAL
+        };
+        let piped_out = Terminals {
+            stdout: false,
+            ..EVERY_TERMINAL
+        };
+        let piped_err = Terminals {
+            stderr: false,
+            ..EVERY_TERMINAL
+        };
+
+        assert!(Mode::new(&global(), &environment, EVERY_TERMINAL).interactive);
+        assert!(!Mode::new(&global(), &environment, piped_in).interactive);
+        assert!(!Mode::new(&global(), &environment, piped_out).interactive);
+        assert!(!Mode::new(&global(), &environment, piped_err).interactive);
+    }
+
+    #[test]
+    fn it_never_asks_with_no_interaction() {
+        let options = GlobalOptions {
+            no_interaction: true,
+            ..global()
+        };
+
+        assert!(!Mode::new(&options, &Environment::default(), EVERY_TERMINAL).interactive);
+    }
+
+    #[test]
+    fn it_draws_bold_only_on_a_terminal_without_no_color() {
+        let environment = Environment::default();
+        let no_color_variable = Environment {
+            no_color: true,
+            ..Environment::default()
+        };
+        let no_color_option = GlobalOptions {
+            no_color: true,
+            ..global()
+        };
+        let piped_out = Terminals {
+            stdout: false,
+            ..EVERY_TERMINAL
+        };
+
+        assert!(Mode::new(&global(), &environment, EVERY_TERMINAL).color);
+        assert!(!Mode::new(&global(), &environment, piped_out).color);
+        assert!(!Mode::new(&global(), &no_color_variable, EVERY_TERMINAL).color);
+        assert!(!Mode::new(&no_color_option, &environment, EVERY_TERMINAL).color);
+    }
+
+    #[test]
+    fn it_fits_tables_in_columns_or_80() {
+        let narrow = Environment {
+            columns: Some(40),
+            ..Environment::default()
+        };
+        let zero = Environment {
+            columns: Some(0),
+            ..Environment::default()
+        };
+
+        assert_eq!(Mode::new(&global(), &narrow, EVERY_TERMINAL).width, 40);
+        assert_eq!(Mode::new(&global(), &zero, EVERY_TERMINAL).width, 80);
+        assert_eq!(
+            Mode::new(&global(), &Environment::default(), EVERY_TERMINAL).width,
+            80
+        );
+    }
 }
