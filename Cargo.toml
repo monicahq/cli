@@ -1,0 +1,47 @@
+[package]
+name = "monica-cli"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Command line client for Monica, the personal relationship manager"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/monicahq/cli"
+homepage = "https://www.monicahq.com"
+publish = false
+
+[[bin]]
+name = "monica"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = { version = "3", default-features = false }
+
+[lints.rust]
+missing_docs = "warn"
+unreachable_pub = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+dbg_macro = "deny"
+exit = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = true
