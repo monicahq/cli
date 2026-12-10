@@ -72,9 +72,12 @@ it does. `--yes` answers the question in advance and is the only way to run it n
 An update sends only what the user gave: an omitted option leaves the field as it is, and clearing
 a field takes an explicit option (`--clear-description`), never an empty string.
 
-Strings shown to a person live in one catalogue so they can be translated later. English is the
-only language until the first release decides otherwise (TODO(LOCALIZATION)). Dates and numbers
-follow the user's locale, and approximate dates are accepted as the API accepts them.
+Every string shown to a person lives in one catalogue, never hardcoded at the point of use. English
+is the source language and ships first. The CLI is then translated into every locale Monica
+supports, using Monica's glossary so a product noun reads the same in the CLI as in the web app.
+Until then, a new string goes into the catalogue like every other, so translating is filling it and
+nothing else. Dates and numbers follow the user's locale, and approximate dates are accepted as the
+API accepts them.
 
 Rationale: Monica's rule is that nothing changes under anybody's feet. A terminal makes destruction
 one keystroke away, so the warning matters more here, not less.
@@ -196,4 +199,4 @@ expanded guidance, PATCH for wording that changes no obligation.
 Compliance is reviewed at pull request time. A reviewer MUST be able to name the command module,
 its tests, and the API endpoint it calls.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
