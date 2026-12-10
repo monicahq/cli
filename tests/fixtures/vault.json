@@ -1,0 +1,48 @@
+{
+  "data": {
+    "type": "vault",
+    "id": "9d4f1c2e-7b3a-4f88-9a2d-6c1e5b0f7a31",
+    "attributes": {
+      "slug": "dunder-mifflin",
+      "name": "Dunder Mifflin",
+      "description": "Everybody at the Scranton branch.",
+      "colour": "#4f8a49",
+      "position": 1,
+      "is_default": true,
+      "contact_count": 12,
+      "last_visited_at": 1764151200,
+      "faces": [
+        {
+          "id": "5c2a9e17-3d4b-4f61-8a0c-7e9b2d146f53",
+          "name": "Pam Beesly",
+          "avatar_url": "https://my.monicahq.com/api/v1/vaults/dunder-mifflin/contacts/5c2a9e17-3d4b-4f61-8a0c-7e9b2d146f53/avatar"
+        },
+        {
+          "id": "e81f4b02-96c7-4d3a-b5e8-1a7c3f9d2064",
+          "name": "Jim Halpert",
+          "avatar_url": null
+        },
+        {
+          "id": "0b6d3c58-f219-4e8a-9c47-28e5a1d7b930",
+          "name": "Dwight Schrute",
+          "avatar_url": null
+        },
+        {
+          "id": "a4e97f21-5b08-4c6d-8e13-9f2c6b0d4a75",
+          "name": "Michael Scott",
+          "avatar_url": null
+        }
+      ],
+      "upcoming_reminder_count": 2,
+      "shows_people": true,
+      "shows_things": true,
+      "shows_knowledge": false,
+      "created_at": 1756252800,
+      "updated_at": 1756339200
+    },
+    "links": {
+      "self": "https://my.monicahq.com/api/v1/vaults/dunder-mifflin",
+      "web": "https://my.monicahq.com/vaults/dunder-mifflin"
+    }
+  }
+}

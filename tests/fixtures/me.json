@@ -1,0 +1,34 @@
+{
+  "data": {
+    "type": "user",
+    "id": "1",
+    "attributes": {
+      "first_name": "Michael",
+      "last_name": "Scott",
+      "email": "michael.scott@dundermifflin.com",
+      "email_verified": true,
+      "locale": "en",
+      "timezone": "America/New_York",
+      "time_format": "24",
+      "date_format": null,
+      "name_order": "given_first",
+      "number_format": null,
+      "contact_list_grouping": "favourites",
+      "contact_list_sort": "last-spoke",
+      "contact_list_direction": "desc",
+      "shows_vault_list": true,
+      "welcomed_at": 1756252860,
+      "full_access_offer_dismissed_at": null,
+      "has_photo": true,
+      "has_password": true,
+      "uploads_available": true,
+      "has_subscription": false,
+      "created_at": 1756252800,
+      "updated_at": 1756339200
+    },
+    "links": {
+      "self": "https://my.monicahq.com/api/v1/me",
+      "photo": "https://my.monicahq.com/api/v1/me/photo/96"
+    }
+  }
+}

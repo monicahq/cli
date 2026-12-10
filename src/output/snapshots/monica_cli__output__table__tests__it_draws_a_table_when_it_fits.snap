@@ -1,0 +1,8 @@
+---
+source: src/output/table.rs
+assertion_line: 101
+expression: "table(&vaults(), &COLUMNS, 80, true)"
+---
+Name            Contacts  Default
+Dunder Mifflin  12        yes
+Schrute Farms   3         no
