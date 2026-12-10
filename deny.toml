@@ -6,7 +6,11 @@ yanked = "deny"
 unmaintained = "all"
 unsound = "all"
 unused-ignored-advisory = "deny"
-ignore = []
+ignore = [
+    { id = "RUSTSEC-2026-0370", reason = "zvariant is unmaintained. Merged into zbus 6 and no longer published on its own. Reached through zbus 5, which zbus-secret-service-keyring-store 1.0.1 (via secret-service 5) still uses for the Linux keychain. Remove once that store moves to secret-service 6." },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names is unmaintained. Merged into zbus 6 and no longer published on its own. Reached through zbus 5, which zbus-secret-service-keyring-store 1.0.1 (via secret-service 5) still uses for the Linux keychain. Remove once that store moves to secret-service 6." },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive is unmaintained. Merged into zbus 6 and no longer published on its own. Reached through zbus 5, which zbus-secret-service-keyring-store 1.0.1 (via secret-service 5) still uses for the Linux keychain. Remove once that store moves to secret-service 6." },
+]
 
 [licenses]
 confidence-threshold = 0.93
