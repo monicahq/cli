@@ -55,6 +55,10 @@ todo = "deny"
 unimplemented = "deny"
 unwrap_used = "deny"
 
+[profile.mutants]
+inherits = "test"
+debug = "none"
+
 [profile.release]
 codegen-units = 1
 lto = "fat"
