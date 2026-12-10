@@ -4,6 +4,7 @@
 //! The arguments the `monica` command accepts, and the context they resolve to.
 
 mod auth;
+mod completions;
 mod confirm;
 mod contacts;
 pub(crate) mod input;
@@ -21,6 +22,7 @@ use clap::{Args, Parser, Subcommand};
 use secrecy::SecretString;
 
 pub(crate) use auth::{AuthCommand, LoginArguments};
+pub(crate) use completions::Shell;
 pub(crate) use confirm::{confirm, prompt_error};
 pub(crate) use contacts::{
     ClearNameOptions, ContactsCommand, CreateContact, NameOptions, SectionsCommand, UpdateContact,
@@ -121,6 +123,17 @@ pub(crate) enum Command {
     /// See whom to reach out to, and snooze a contact
     #[command(subcommand)]
     KeepInTouch(KeepInTouchCommand),
+    /// Print the completion script of a shell
+    #[command(
+        long_about = "Print the completion script of a shell: bash, zsh or fish. The script \
+        completes commands and flags; it never asks Monica for values.\n\n\
+        Example:\n  monica completions zsh > \"${fpath[1]}/_monica\""
+    )]
+    Completions {
+        /// The shell to write the script for
+        #[arg(value_enum)]
+        shell: Shell,
+    },
 }
 
 /// The paging options of a list command.

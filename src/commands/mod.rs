@@ -4,6 +4,7 @@
 //! One module per command: build the request, call the client, hand the answer to the output.
 
 mod auth;
+mod completions;
 mod contacts;
 mod keep_in_touch;
 mod knowledge;
@@ -27,6 +28,9 @@ pub(crate) fn run(
     environment: Environment,
     output: &mut Output,
 ) -> Result<(), Error> {
+    if let Command::Completions { shell } = arguments.command {
+        return completions::run(shell, output);
+    }
     let context = Context::load(arguments.global, environment)?;
 
     match arguments.command {
@@ -39,6 +43,7 @@ pub(crate) fn run(
         Command::LifeEvents(command) => life_events::run(command, &context, output),
         Command::Reminders(command) => reminders::run(command, &context, output),
         Command::KeepInTouch(command) => keep_in_touch::run(command, &context, output),
+        Command::Completions { shell } => completions::run(shell, output),
     }
 }
 

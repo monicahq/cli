@@ -73,11 +73,11 @@
 
 ## Phase 8: Polish and distribution
 
-- [ ] T049 [P] `completions <shell>` for bash, zsh and fish, in src/commands/completions.rs
+- [X] T049 [P] `completions <shell>` for bash, zsh and fish, in src/commands/completions.rs
 - [ ] T050 [P] cargo-dist release workflow for the five targets, checksums, attestations and the Homebrew formula, in dist-workspace.toml and .github/workflows/release.yml
-- [ ] T051 [P] README and CONTRIBUTING with installation, sign in with a dedicated key, where the CLI's requests appear in Monica's integration activity, and every command, in README.md and CONTRIBUTING.md
+- [X] T051 [P] README and CONTRIBUTING with installation, sign in with a dedicated key, where the CLI's requests appear in Monica's integration activity, and every command, in README.md and CONTRIBUTING.md
 - [ ] T052 Run the CLI done checks (fmt, clippy, nextest, doc tests, deny, reuse, llvm-cov, mutants), then `/security-review`
-- [ ] T053 [P] Opt in live tests (`#[ignore]`, `MONICA_LIVE_URL`) for sign in, a contact round trip and a note round trip, in tests/live/
+- [X] T053 [P] Opt in live tests (`#[ignore]`, `MONICA_LIVE_URL`) for sign in, a contact round trip and a note round trip, in tests/live/
 - [ ] T054 Run quickstart.md and the live tests against a real instance carrying monicahq/monica#8182 and the Monica pull request of T009
 
 ## Dependencies
