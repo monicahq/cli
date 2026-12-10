@@ -2,7 +2,7 @@
 name = "monica-cli"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 description = "Command line client for Monica, the personal relationship manager"
 license = "AGPL-3.0-or-later"
 repository = "https://github.com/monicahq/cli"
@@ -15,10 +15,25 @@ path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
+comfy-table = { version = "8", default-features = false }
+dialoguer = { version = "0.12", default-features = false, features = ["password"] }
+directories = { version = "6", default-features = false }
+keyring-core = { version = "1", default-features = false }
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+secrecy = { version = "0.10", default-features = false }
+serde = { version = "1", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "1", default-features = false, features = ["std", "preserve_order"] }
+tempfile = { version = "3", default-features = false, features = ["getrandom"] }
+thiserror = { version = "2", default-features = false, features = ["std"] }
+tokio = { version = "1", default-features = false, features = ["rt", "macros", "time", "signal"] }
+toml = { version = "1", default-features = false, features = ["std", "serde", "parse", "display"] }
+url = { version = "2", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 assert_cmd = "2"
+insta = { version = "1", default-features = false, features = ["json"] }
 predicates = { version = "3", default-features = false }
+wiremock = { version = "0.6", default-features = false }
 
 [lints.rust]
 missing_docs = "warn"
@@ -45,3 +60,12 @@ codegen-units = 1
 lto = "fat"
 panic = "abort"
 strip = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { version = "1", default-features = false, features = ["keychain"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store = { version = "1", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus-secret-service-keyring-store = { version = "1", default-features = false, features = ["rt-tokio-crypto-rust"] }
