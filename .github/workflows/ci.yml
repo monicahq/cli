@@ -40,15 +40,26 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    # macOS runs on a maintainer's Mac while the CLI is being built: GitHub-hosted macOS runners are
+    # slow. A fork's code must never run there, so a fork gets a Linux runner whose first step fails,
+    # rather than a skipped job that Required checks would count as passed. To switch back, set
+    # runs-on to matrix.os and delete the "Refuse pull requests from forks" step.
+    runs-on: ${{ matrix.os != 'macos-latest' && matrix.os || github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "macOS", "ARM64"]') }}
     timeout-minutes: 20
     permissions:
       contents: read
     steps:
+      - name: Refuse pull requests from forks
+        if: matrix.os == 'macos-latest' && github.event.pull_request.head.repo.fork
+        run: |
+          echo "::error::macOS CI does not run on pull requests from forks. A maintainer pushes the branch to monicahq/cli to run it."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # On the Mac, the cache would prune the maintainer's own ~/.cargo/registry when it saves.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: matrix.os != 'macos-latest'
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo clippy --all-targets --all-features --locked -- -D warnings
@@ -59,15 +70,26 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    # macOS runs on a maintainer's Mac while the CLI is being built: GitHub-hosted macOS runners are
+    # slow. A fork's code must never run there, so a fork gets a Linux runner whose first step fails,
+    # rather than a skipped job that Required checks would count as passed. To switch back, set
+    # runs-on to matrix.os and delete the "Refuse pull requests from forks" step.
+    runs-on: ${{ matrix.os != 'macos-latest' && matrix.os || github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "macOS", "ARM64"]') }}
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
+      - name: Refuse pull requests from forks
+        if: matrix.os == 'macos-latest' && github.event.pull_request.head.repo.fork
+        run: |
+          echo "::error::macOS CI does not run on pull requests from forks. A maintainer pushes the branch to monicahq/cli to run it."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # On the Mac, the cache would prune the maintainer's own ~/.cargo/registry when it saves.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: matrix.os != 'macos-latest'
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
@@ -245,11 +267,16 @@ jobs:
 
   binary-size:
     name: Binary size (8 MiB, macOS arm64)
-    runs-on: macos-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted", "macOS", "ARM64"]') }}
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
+      - name: Refuse pull requests from forks
+        if: github.event.pull_request.head.repo.fork
+        run: |
+          echo "::error::macOS CI does not run on pull requests from forks. A maintainer pushes the branch to monicahq/cli to run it."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
