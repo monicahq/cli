@@ -53,6 +53,29 @@ pub(crate) const YES: &str = "yes";
 pub(crate) const NO: &str = "no";
 pub(crate) const NO_PROFILES: &str = "No profile yet. Run monica auth login.";
 pub(crate) const NOTHING_FOUND: &str = "Nothing found.";
+pub(crate) const NOT_CONFIRMED: &str =
+    "This deletes data, so it needs confirmation. Pass --yes to go ahead without a question.";
+pub(crate) const DECLINED: &str = "Nothing was deleted.";
+pub(crate) const NOTHING_TO_CHANGE: &str =
+    "Name at least one field to change, or pass --input with a JSON document.";
+pub(crate) const CONTACT_CREATED: &str = "The contact was created.";
+pub(crate) const CONTACT_UPDATED: &str = "The contact was updated.";
+pub(crate) const RELATIONSHIP_CREATED: &str = "The relationship was created.";
+pub(crate) const LABEL_NICKNAME: &str = "Nickname";
+pub(crate) const LABEL_FAVOURITE: &str = "Favourite";
+pub(crate) const LABEL_TEMPLATE: &str = "Template";
+pub(crate) const LABEL_PAGE: &str = "Page";
+pub(crate) const LABEL_SECTION: &str = "Section";
+pub(crate) const LABEL_SECTION_ID: &str = "Section id";
+pub(crate) const LABEL_FIELD: &str = "Field";
+pub(crate) const LABEL_FIELD_ID: &str = "Field id";
+pub(crate) const LABEL_VALUE: &str = "Value";
+pub(crate) const LABEL_TYPE: &str = "Type";
+pub(crate) const LABEL_ROLE_A: &str = "Role A";
+pub(crate) const LABEL_ROLE_B: &str = "Role B";
+pub(crate) const LABEL_CONTACT_A: &str = "Contact A";
+pub(crate) const LABEL_CONTACT_B: &str = "Contact B";
+pub(crate) const LABEL_STATUS: &str = "Status";
 
 /// The sentence for a server error, naming the request so it can be found in Monica.
 pub(crate) fn server_failed(status: u16, request: Option<&str>) -> String {
@@ -140,6 +163,33 @@ pub(crate) fn request_trace(
     }
 }
 
+/// The question asked before a relationship is deleted.
+pub(crate) fn delete_relationship_question(id: &str) -> String {
+    format!("Delete the relationship {id}?")
+}
+
+/// The sentence confirming a relationship was deleted.
+pub(crate) fn relationship_deleted(id: &str) -> String {
+    format!("The relationship {id} was deleted.")
+}
+
+/// The sentence for an `--input` document that cannot be read.
+pub(crate) fn input_unreadable(name: &str, reason: &str) -> String {
+    format!("{name} could not be read: {reason}.")
+}
+
+/// The sentence for an `--input` document that is not a JSON object.
+pub(crate) fn input_not_an_object(name: &str) -> String {
+    format!(
+        "{name} is not a JSON object. Write the request body as one object, such as {{\"first_name\": \"Dwight\"}}."
+    )
+}
+
+/// The sentence for an `--input` document above the cap.
+pub(crate) fn input_too_large(name: &str) -> String {
+    format!("{name} is larger than 32 MiB, so it was not read.")
+}
+
 /// The sentence for a failure to write the output.
 pub(crate) fn output_failed(reason: &str) -> String {
     format!("The output could not be written: {reason}.")
@@ -159,6 +209,12 @@ mod tests {
         assert!(keychain_failed("locked").contains("locked"));
         assert!(profile_switched("work").contains("work"));
         assert!(output_failed("No space left").contains("No space left"));
+        assert!(delete_relationship_question("7c1e").contains("7c1e"));
+        assert!(relationship_deleted("7c1e").contains("7c1e"));
+        assert!(input_unreadable("pam.json", "denied").contains("pam.json"));
+        assert!(input_unreadable("pam.json", "denied").contains("denied"));
+        assert!(input_not_an_object("pam.json").contains("pam.json"));
+        assert!(input_too_large("pam.json").contains("pam.json"));
     }
 
     #[test]

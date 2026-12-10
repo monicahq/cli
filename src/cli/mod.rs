@@ -4,7 +4,11 @@
 //! The arguments the `monica` command accepts, and the context they resolve to.
 
 mod auth;
+mod confirm;
+mod contacts;
+pub(crate) mod input;
 mod profiles;
+mod relationships;
 mod vaults;
 
 use std::path::PathBuf;
@@ -13,7 +17,14 @@ use clap::{Args, Parser, Subcommand};
 use secrecy::SecretString;
 
 pub(crate) use auth::{AuthCommand, LoginArguments};
+pub(crate) use confirm::{confirm, prompt_error};
+pub(crate) use contacts::{
+    ClearNameOptions, ContactsCommand, CreateContact, NameOptions, SectionsCommand, UpdateContact,
+};
 pub(crate) use profiles::ProfilesCommand;
+pub(crate) use relationships::{
+    CreateRelationship, RelationshipTypesCommand, RelationshipsCommand,
+};
 pub(crate) use vaults::VaultsCommand;
 
 use crate::api::{Client, Paging, VaultId};
@@ -41,6 +52,7 @@ pub(crate) struct Arguments {
 
 /// The options every command accepts.
 #[derive(Debug, Clone, Args)]
+#[command(next_help_heading = "Global options")]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "one field per command line flag"
@@ -81,6 +93,12 @@ pub(crate) enum Command {
     /// List the vaults and choose the default one
     #[command(subcommand)]
     Vaults(VaultsCommand),
+    /// List, search, read, create and update contacts
+    #[command(subcommand)]
+    Contacts(ContactsCommand),
+    /// List relationship types, and link contacts to each other
+    #[command(subcommand)]
+    Relationships(RelationshipsCommand),
 }
 
 /// The paging options of a list command.
@@ -270,6 +288,35 @@ pub(crate) enum Error {
     /// A question could not be asked.
     #[error("{}", messages::PROMPT_FAILED)]
     Prompt,
+    /// A destructive command without `--yes` and without a terminal to ask on.
+    #[error("{}", messages::NOT_CONFIRMED)]
+    NotConfirmed,
+    /// The person answered no.
+    #[error("{}", messages::DECLINED)]
+    Declined,
+    /// An update that names no field.
+    #[error("{}", messages::NOTHING_TO_CHANGE)]
+    NothingToChange,
+    /// The `--input` document could not be read.
+    #[error("{}", messages::input_unreadable(name, reason))]
+    InputUnreadable {
+        /// The file, or `-` for stdin.
+        name: String,
+        /// Why it could not be read.
+        reason: String,
+    },
+    /// The `--input` document is not a JSON object.
+    #[error("{}", messages::input_not_an_object(name))]
+    InputNotAnObject {
+        /// The file, or `-` for stdin.
+        name: String,
+    },
+    /// The `--input` document is larger than the cap.
+    #[error("{}", messages::input_too_large(name))]
+    InputTooLarge {
+        /// The file, or `-` for stdin.
+        name: String,
+    },
 }
 
 impl Error {
@@ -277,8 +324,14 @@ impl Error {
     pub(crate) fn exit_code(&self) -> u8 {
         match self {
             Self::NotSignedIn => 3,
-            Self::NoVault | Self::NoTerminalForLogin => 2,
-            Self::Prompt => 1,
+            Self::NoVault
+            | Self::NoTerminalForLogin
+            | Self::NotConfirmed
+            | Self::NothingToChange
+            | Self::InputUnreadable { .. }
+            | Self::InputNotAnObject { .. }
+            | Self::InputTooLarge { .. } => 2,
+            Self::Prompt | Self::Declined => 1,
         }
     }
 }

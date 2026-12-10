@@ -1,7 +1,10 @@
-# The two functions only ask a question on a terminal, which no test has: dialoguer refuses to
-# prompt without one. What they decide is tested through `choose_instance`, `sign_in` and
-# `prompt_error`.
-exclude_re = ['auth/login\.rs:.*\b(ask_instance|ask_key)\b']
+# These functions only ask a question on a terminal, which no test has: dialoguer refuses to
+# prompt without one. What they decide is tested through `choose_instance`, `sign_in`, `confirm`
+# and `prompt_error`.
+exclude_re = [
+    'auth/login\.rs:.*\b(ask_instance|ask_key)\b',
+    'cli/confirm\.rs:.*\breplace ask\b',
+]
 
 # Mutants are expected to fail their tests; debug symbols only slow every build down.
 profile = "mutants"

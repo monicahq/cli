@@ -5,7 +5,9 @@
 
 use std::time::{Duration, Instant};
 
-use reqwest::header::{ACCEPT, AUTHORIZATION, HeaderMap, HeaderValue, LOCATION, RETRY_AFTER};
+use reqwest::header::{
+    ACCEPT, AUTHORIZATION, CONTENT_TYPE, HeaderMap, HeaderValue, LOCATION, RETRY_AFTER,
+};
 use reqwest::{Method, StatusCode};
 use secrecy::{ExposeSecret, SecretString};
 use serde::Deserialize;
@@ -115,7 +117,7 @@ impl Client {
         let url = self.url(segments, query);
         let mut attempt = 0;
         loop {
-            let reply = self.execute(Method::GET, &url).await?;
+            let reply = self.execute(Method::GET, &url, None).await?;
             if attempt < RETRIES
                 && is_retryable(reply.status)
                 && let Some(wait) = self.wait(&reply, attempt)
@@ -148,6 +150,32 @@ impl Client {
         self.get(segments, &paged).await
     }
 
+    /// Creates a record from a JSON body. Never sent twice: the API has no idempotency key.
+    pub(crate) async fn post(&self, segments: &[&str], body: Vec<u8>) -> Result<Value, Error> {
+        self.write(Method::POST, segments, Some(body)).await
+    }
+
+    /// Changes a record from a JSON body. Never sent twice.
+    pub(crate) async fn put(&self, segments: &[&str], body: Vec<u8>) -> Result<Value, Error> {
+        self.write(Method::PUT, segments, Some(body)).await
+    }
+
+    /// Deletes a record. Never sent twice.
+    pub(crate) async fn delete(&self, segments: &[&str]) -> Result<Value, Error> {
+        self.write(Method::DELETE, segments, None).await
+    }
+
+    async fn write(
+        &self,
+        method: Method,
+        segments: &[&str],
+        body: Option<Vec<u8>>,
+    ) -> Result<Value, Error> {
+        let url = self.url(segments, &[]);
+
+        decode(self.execute(method, &url, body).await?)
+    }
+
     fn url(&self, segments: &[&str], query: &[(&str, &str)]) -> Url {
         let mut url = self.base.clone();
         if let Ok(mut path) = url.path_segments_mut() {
@@ -160,16 +188,22 @@ impl Client {
         url
     }
 
-    async fn execute(&self, method: Method, url: &Url) -> Result<Reply, Error> {
+    async fn execute(
+        &self,
+        method: Method,
+        url: &Url,
+        body: Option<Vec<u8>>,
+    ) -> Result<Reply, Error> {
         let started = Instant::now();
-        let mut response = self
+        let mut request = self
             .http
             .request(method.clone(), url.clone())
             .header(ACCEPT, "application/json")
-            .header(AUTHORIZATION, self.authorization.clone())
-            .send()
-            .await
-            .map_err(network_error)?;
+            .header(AUTHORIZATION, self.authorization.clone());
+        if let Some(body) = body {
+            request = request.header(CONTENT_TYPE, "application/json").body(body);
+        }
+        let mut response = request.send().await.map_err(network_error)?;
 
         let status = response.status();
         let headers = response.headers();
@@ -292,7 +326,7 @@ pub(crate) fn has_more_pages(body: &Value, page: u32) -> bool {
 #[expect(clippy::unwrap_used, reason = "test")]
 mod tests {
     use serde_json::json;
-    use wiremock::matchers::{header, method, path, query_param};
+    use wiremock::matchers::{body_string, header, method, path, query_param};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
     use super::*;
@@ -429,6 +463,77 @@ mod tests {
         let body = client(&server).get(&["vaults"], &[]).await.unwrap();
 
         assert_eq!(body, json!({"data": []}));
+    }
+
+    #[tokio::test]
+    async fn it_never_sends_a_write_twice() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .respond_with(ResponseTemplate::new(503))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let error = client(&server)
+            .post(&["vaults", "dunder-mifflin", "contacts"], b"{}".to_vec())
+            .await
+            .err();
+
+        assert_eq!(error.map(|error| error.exit_code()), Some(7));
+    }
+
+    #[tokio::test]
+    async fn it_sends_the_body_of_a_write_as_json() {
+        let server = MockServer::start().await;
+        Mock::given(method("PUT"))
+            .and(path(
+                "/api/v1/vaults/dunder-mifflin/contacts/pam-beesly/name",
+            ))
+            .and(header("content-type", "application/json"))
+            .and(header("authorization", format!("Bearer {CANARY}").as_str()))
+            .and(body_string(r#"{"nickname":null}"#))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"data": {}})))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let body = client(&server)
+            .put(
+                &["vaults", "dunder-mifflin", "contacts", "pam-beesly", "name"],
+                br#"{"nickname":null}"#.to_vec(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(body, json!({"data": {}}));
+    }
+
+    #[tokio::test]
+    async fn it_deletes_without_a_body() {
+        let server = MockServer::start().await;
+        Mock::given(method("DELETE"))
+            .and(path(
+                "/api/v1/vaults/dunder-mifflin/contacts/pam-beesly/relationships/7c1e",
+            ))
+            .and(body_string(""))
+            .respond_with(ResponseTemplate::new(204))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let body = client(&server)
+            .delete(&[
+                "vaults",
+                "dunder-mifflin",
+                "contacts",
+                "pam-beesly",
+                "relationships",
+                "7c1e",
+            ])
+            .await
+            .unwrap();
+
+        assert_eq!(body, Value::Null);
     }
 
     #[tokio::test]

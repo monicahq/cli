@@ -1,0 +1,35 @@
+{
+    "data": {
+        "type": "relationship",
+        "id": "7c1e9a42-5b3d-4f60-a8e2-0d94b6c3f185",
+        "attributes": {
+            "relationship_type": {
+                "id": "b52f0d7e-1c84-4a39-9e6b-3f7a20c5d816",
+                "name": "Partner",
+                "is_symmetric": true
+            },
+            "contact_a": {
+                "id": "2d6b8f13-9a07-4c5e-b1f4-6e3a90d2c748",
+                "slug": "jim-halpert",
+                "name": "Jim Halpert",
+                "is_partial": false,
+                "role": "partner"
+            },
+            "contact_b": {
+                "id": "e8a41c06-7f25-4b93-8d0e-52c9b7f1a364",
+                "slug": "pam-beesly",
+                "name": "Pam Beesly",
+                "is_partial": false,
+                "role": "partner"
+            },
+            "status": "current",
+            "started_on": "2007-05-10",
+            "ended_on": null,
+            "created_at": 1790380800,
+            "updated_at": 1790380800
+        },
+        "links": {
+            "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/jim-halpert/relationships/7c1e9a42-5b3d-4f60-a8e2-0d94b6c3f185"
+        }
+    }
+}

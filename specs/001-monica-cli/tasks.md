@@ -22,14 +22,14 @@
 - [x] T013 Write the HTTP client (rustls, platform roots, no redirects, timeouts, 32 MiB cap, user agent, `GET` retries, `without_url`, `X-Request-Id` read from every response), in src/api/client.rs
 - [x] T014 Add paging (`--page`, `--limit`, `--all` streaming per research R4) to the client, in src/api/client.rs
 - [x] T015 Prove requests, retries (a 503 `GET` retried, a 503 write not), refusal of redirects, the status to error mapping and `X-Request-Id` in `--verbose` and 5xx errors, against `wiremock`, in src/api/client.rs tests
-- [ ] T016 [P] Write `Patch<T>` and the identifier newtypes, in src/api/types.rs (`VaultId` written; `Patch<T>` comes with the first update command, in US2)
+- [x] T016 [P] Write `Patch<T>` and the identifier newtypes, in src/api/types.rs
 - [x] T017 [P] Write profile loading, URL validation, environment resolution and atomic 0600 writes, in src/config/profile.rs
 - [x] T018 [P] Write the keychain trait with the three platform stores and the mock store, in src/config/keychain.rs
 - [x] T019 Write the global options (`--json`, `--profile`, `--vault`, `--no-interaction`, `--quiet`, `--verbose`) and the context resolving them, in src/cli/mod.rs
 - [x] T020 [P] Write table, record and JSON rendering (lone `data` removed, `--all` array, error document on stderr), honouring `NO_COLOR` and 80 columns, with `insta` snapshots, in src/output/
 - [x] T021 Map errors to exit codes, handle broken pipe and Ctrl+C, in src/main.rs
-- [ ] T022 [P] Write the `--input <file>|-` reader that refuses flags beside it, in src/cli/input.rs
-- [ ] T023 [P] Write the confirmation helper (`--yes`, refusal without a terminal), in src/cli/confirm.rs
+- [x] T022 [P] Write the `--input <file>|-` reader that refuses flags beside it, in src/cli/input.rs
+- [x] T023 [P] Write the confirmation helper (`--yes`, refusal without a terminal), in src/cli/confirm.rs
 
 ## Phase 3: User Story 1, sign in and pick a vault (P1)
 
@@ -41,12 +41,12 @@
 
 ## Phase 4: User Story 2, contacts and relationships (P1)
 
-- [ ] T029 [P] [US2] Contact API types and calls, in src/api/contacts.rs
-- [ ] T030 [US2] `contacts list`, `search`, `show`, in src/commands/contacts/
-- [ ] T031 [US2] `contacts create`, `update`, `pages`, `sections update` with `--input`, in src/commands/contacts/
-- [ ] T032 [P] [US2] Relationship API types and calls, in src/api/relationships.rs
-- [ ] T033 [US2] `relationships types list`, `list`, `create`, `delete`, in src/commands/relationships/
-- [ ] T034 [US2] Binary tests: ambiguous search, 422 exits 6 with fields, null against omitted, delete without `--yes` exits 2, in tests/contacts.rs and tests/relationships.rs
+- [x] T029 [P] [US2] Contact API types and calls, in src/api/contacts.rs
+- [x] T030 [US2] `contacts list`, `search`, `show`, in src/commands/contacts/
+- [x] T031 [US2] `contacts create`, `update`, `pages`, `sections update` with `--input`, in src/commands/contacts/
+- [x] T032 [P] [US2] Relationship API types and calls, in src/api/relationships.rs
+- [x] T033 [US2] `relationships types list`, `list`, `create`, `delete`, in src/commands/relationships/
+- [x] T034 [US2] Binary tests: ambiguous search, 422 exits 6 with fields, null against omitted, delete without `--yes` exits 2, in tests/contacts.rs and tests/relationships.rs
 
 ## Phase 5: User Story 3, knowledge notes (P2)
 

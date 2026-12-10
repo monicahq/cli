@@ -4,9 +4,12 @@
 //! One module per command: build the request, call the client, hand the answer to the output.
 
 mod auth;
+mod contacts;
 mod profiles;
+mod relationships;
 mod vaults;
 
+use serde::Serialize;
 use serde_json::Value;
 
 use crate::api::{self, LARGEST_PAGE, Paging, has_more_pages};
@@ -26,6 +29,8 @@ pub(crate) fn run(
         Command::Auth(command) => auth::run(command, context, output),
         Command::Profiles(command) => profiles::run(command, context, output),
         Command::Vaults(command) => vaults::run(command, context, output),
+        Command::Contacts(command) => contacts::run(command, &context, output),
+        Command::Relationships(command) => relationships::run(command, &context, output),
     }
 }
 
@@ -100,6 +105,11 @@ pub(crate) async fn list(
     }
 
     Ok(())
+}
+
+/// The JSON body of a request the flags describe.
+fn request_body(request: &impl Serialize) -> Vec<u8> {
+    serde_json::to_vec(request).unwrap_or_default()
 }
 
 /// The records of a list answer.
