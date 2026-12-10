@@ -117,3 +117,35 @@ pub(crate) async fn update(
         )
         .await
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn with(change: impl FnOnce(&mut Reminder)) -> Reminder {
+        let mut reminder = Reminder::default();
+        change(&mut reminder);
+        reminder
+    }
+
+    #[test]
+    fn it_is_empty_when_no_field_is_given() {
+        assert!(Reminder::default().is_empty());
+    }
+
+    #[test]
+    fn it_is_not_empty_when_any_one_field_is_given() {
+        let changes = [
+            with(|reminder| reminder.name = Some("Call Pam".to_owned())),
+            with(|reminder| reminder.starts_on = Patch::Clear),
+            with(|reminder| reminder.cadence = Some("yearly".to_owned())),
+            with(|reminder| reminder.interval = Patch::Clear),
+            with(|reminder| reminder.time = Some("10:00".to_owned())),
+            with(|reminder| reminder.timezone = Patch::Clear),
+        ];
+
+        for change in changes {
+            assert!(!change.is_empty(), "{change:?} counts as empty");
+        }
+    }
+}

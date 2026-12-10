@@ -120,3 +120,37 @@ pub(crate) async fn update(
         )
         .await
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn with(change: impl FnOnce(&mut LifeEventFields)) -> LifeEventFields {
+        let mut fields = LifeEventFields::default();
+        change(&mut fields);
+        fields
+    }
+
+    #[test]
+    fn it_is_empty_when_no_field_is_given() {
+        assert!(LifeEventFields::default().is_empty());
+    }
+
+    #[test]
+    fn it_is_not_empty_when_any_one_field_is_given() {
+        let changes = [
+            with(|fields| fields.life_event_type = Some(LifeEventTypeId::new("meal"))),
+            with(|fields| fields.happened_on = Some("2026-12-01".to_owned())),
+            with(|fields| fields.participants = Some(vec![ContactId::new("pam-beesly")])),
+            with(|fields| fields.title = Patch::Clear),
+            with(|fields| fields.narrative = Patch::Clear),
+            with(|fields| fields.location = Patch::Clear),
+            with(|fields| fields.duration_in_minutes = Patch::Set(60)),
+            with(|fields| fields.user_was_there = Some(true)),
+        ];
+
+        for change in changes {
+            assert!(!change.is_empty(), "{change:?} counts as empty");
+        }
+    }
+}
