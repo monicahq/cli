@@ -1,0 +1,19 @@
+{
+    "data": {
+        "type": "knowledge_folder",
+        "id": "c6f13a58-4e92-4b07-a1d3-5f8e2c9b7a60",
+        "attributes": {
+            "name": "Warehouse",
+            "position": 2,
+            "note_count": 0,
+            "list_count": 0,
+            "notes": [],
+            "lists": [],
+            "created_at": 1773417600,
+            "updated_at": 1773417600
+        },
+        "links": {
+            "web": "https://monica.test/vaults/dunder-mifflin/knowledge"
+        }
+    }
+}

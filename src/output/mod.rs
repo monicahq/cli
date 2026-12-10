@@ -8,11 +8,13 @@ pub(crate) mod messages;
 pub(crate) mod sanitize;
 mod table;
 
+use std::borrow::Cow;
 use std::io::{self, BufWriter, IsTerminal, StdoutLock, Write};
 
 use serde_json::Value;
 
 use crate::cli::{Environment, GlobalOptions};
+use sanitize::{Lines, sanitize};
 
 pub(crate) use json::without_lone_data;
 pub(crate) use table::Column;
@@ -160,6 +162,16 @@ impl Output {
         )
     }
 
+    /// Text that is the data itself, such as a note: written as it is to a pipe or a file, so it
+    /// can be read back byte for byte, and made safe to show on a terminal.
+    pub(crate) fn text(&mut self, text: &str) -> io::Result<()> {
+        if self.mode.terminal {
+            return self.stdout.write_all(on_terminal(text).as_bytes());
+        }
+
+        self.stdout.write_all(text.as_bytes())
+    }
+
     /// Sends what is buffered to stdout.
     pub(crate) fn flush(&mut self) -> io::Result<()> {
         self.stdout.flush()
@@ -173,6 +185,17 @@ impl Output {
 
         diagnostic(message);
     }
+}
+
+/// Text shown on a terminal: escape sequences neutralised, and ending with a line break so the
+/// prompt starts on a line of its own.
+fn on_terminal(text: &str) -> Cow<'_, str> {
+    let safe = sanitize(text, Lines::Multiple);
+    if safe.is_empty() || safe.ends_with('\n') {
+        return safe;
+    }
+
+    Cow::Owned(format!("{safe}\n"))
 }
 
 /// One line on stderr, written whatever the mode.
@@ -201,6 +224,21 @@ mod tests {
             verbose: false,
             no_color: false,
         }
+    }
+
+    #[test]
+    fn it_neutralises_escape_sequences_and_keeps_the_lines_of_a_text_on_a_terminal() {
+        let shown = on_terminal("## Best dressed\n\u{1b}]0;Scranton\u{7}Pam");
+
+        assert!(!shown.contains('\u{1b}'));
+        assert!(shown.starts_with("## Best dressed\n"));
+        assert!(shown.ends_with("Pam\n"));
+    }
+
+    #[test]
+    fn it_adds_no_line_break_to_a_text_that_ends_with_one_or_is_empty() {
+        assert_eq!(on_terminal("Pam\n"), "Pam\n");
+        assert_eq!(on_terminal(""), "");
     }
 
     #[test]

@@ -7,6 +7,7 @@ mod auth;
 mod confirm;
 mod contacts;
 pub(crate) mod input;
+mod knowledge;
 mod profiles;
 mod relationships;
 mod vaults;
@@ -21,6 +22,7 @@ pub(crate) use confirm::{confirm, prompt_error};
 pub(crate) use contacts::{
     ClearNameOptions, ContactsCommand, CreateContact, NameOptions, SectionsCommand, UpdateContact,
 };
+pub(crate) use knowledge::{FoldersCommand, KnowledgeCommand, NoteOptions, NotesCommand};
 pub(crate) use profiles::ProfilesCommand;
 pub(crate) use relationships::{
     CreateRelationship, RelationshipTypesCommand, RelationshipsCommand,
@@ -99,6 +101,9 @@ pub(crate) enum Command {
     /// List relationship types, and link contacts to each other
     #[command(subcommand)]
     Relationships(RelationshipsCommand),
+    /// Keep folders and Markdown notes
+    #[command(subcommand)]
+    Knowledge(KnowledgeCommand),
 }
 
 /// The paging options of a list command.
@@ -311,6 +316,12 @@ pub(crate) enum Error {
         /// The file, or `-` for stdin.
         name: String,
     },
+    /// The text of a note is not UTF-8.
+    #[error("{}", messages::input_not_text(name))]
+    InputNotText {
+        /// The file, or `-` for stdin.
+        name: String,
+    },
     /// The `--input` document is larger than the cap.
     #[error("{}", messages::input_too_large(name))]
     InputTooLarge {
@@ -330,6 +341,7 @@ impl Error {
             | Self::NothingToChange
             | Self::InputUnreadable { .. }
             | Self::InputNotAnObject { .. }
+            | Self::InputNotText { .. }
             | Self::InputTooLarge { .. } => 2,
             Self::Prompt | Self::Declined => 1,
         }

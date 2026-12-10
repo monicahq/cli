@@ -50,9 +50,9 @@
 
 ## Phase 5: User Story 3, knowledge notes (P2)
 
-- [ ] T035 [P] [US3] Knowledge API types and calls, in src/api/knowledge.rs
-- [ ] T036 [US3] `knowledge folders list|create` and `knowledge notes list|search|show|create|update` with `--file` and `--stdin`, in src/commands/knowledge/
-- [ ] T037 [US3] Binary test: a note with front matter, tables, non ASCII and trailing whitespace is sent and printed byte for byte, in tests/knowledge.rs
+- [x] T035 [P] [US3] Knowledge API types and calls, in src/api/knowledge.rs
+- [x] T036 [US3] `knowledge folders list|create` and `knowledge notes list|search|show|create|update` with `--file` and `--stdin`, in src/commands/knowledge/
+- [x] T037 [US3] Binary test: a note with front matter, tables, non ASCII and trailing whitespace is sent and printed byte for byte, in tests/knowledge.rs
 
 ## Phase 6: User Story 4, life events, reminders, keep in touch (P2)
 
