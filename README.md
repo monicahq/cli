@@ -253,14 +253,6 @@ Bug reports, ideas, documentation improvements and code contributions are welcom
 
 Read our [contributing guide](CONTRIBUTING.md) to get started.
 
-## Contributors
-
-Thank you to everyone helping make Monica better.
-
-<a href="https://github.com/monicahq/cli/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=monicahq/cli" alt="Monica CLI contributors" />
-</a>
-
 ## License
 
 Monica CLI is open-source software licensed under the [GNU Affero General Public License v3.0 or later](LICENSES/AGPL-3.0-or-later.txt).
