@@ -1,0 +1,29 @@
+{
+    "data": {
+        "type": "contact_rhythm",
+        "id": "3f8a2c61-9d47-4b05-a1e3-6c2d8f04b917",
+        "attributes": {
+            "status": "snoozed",
+            "frequency": "monthly",
+            "days": null,
+            "started_on": "2026-09-01",
+            "last_in_touch_on": "2026-10-01",
+            "next_on": "2026-11-01",
+            "effective_on": "2026-12-14",
+            "snoozed_until": "2026-12-14",
+            "overdue_days": 0
+        },
+        "contact": {
+            "id": "3f8a2c61-9d47-4b05-a1e3-6c2d8f04b917",
+            "name": "Jim Halpert",
+            "links": {
+                "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/jim-halpert",
+                "web": "https://monica.test/vaults/dunder-mifflin/contacts/jim-halpert"
+            }
+        },
+        "links": {
+            "self": "https://monica.test/api/v1/vaults/dunder-mifflin/contacts/jim-halpert/rhythm",
+            "web": "https://monica.test/vaults/dunder-mifflin/keep-in-touch"
+        }
+    }
+}

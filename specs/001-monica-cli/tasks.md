@@ -56,13 +56,13 @@
 
 ## Phase 6: User Story 4, life events, reminders, keep in touch (P2)
 
-- [ ] T038 [P] [US4] Life event API types and calls, in src/api/life_events.rs
-- [ ] T039 [US4] `life-events types list|fields`, `list`, `show`, `create`, `update`, in src/commands/life_events/
-- [ ] T040 [P] [US4] Reminder API types and calls, in src/api/reminders.rs
-- [ ] T041 [US4] `reminders list [--upcoming --days]`, `create`, `update`, in src/commands/reminders/
-- [ ] T042 [P] [US4] Keep in touch API types and calls, in src/api/keep_in_touch.rs
-- [ ] T043 [US4] `keep-in-touch list` and `snooze`, in src/commands/keep_in_touch/
-- [ ] T044 [US4] Binary tests for the three groups, in tests/life_events.rs, tests/reminders.rs, tests/keep_in_touch.rs
+- [X] T038 [P] [US4] Life event API types and calls, in src/api/life_events.rs
+- [X] T039 [US4] `life-events types list|fields`, `list`, `show`, `create`, `update`, in src/commands/life_events/
+- [X] T040 [P] [US4] Reminder API types and calls, in src/api/reminders.rs
+- [X] T041 [US4] `reminders list [--upcoming --days]`, `create`, `update`, in src/commands/reminders/
+- [X] T042 [P] [US4] Keep in touch API types and calls, in src/api/keep_in_touch.rs
+- [X] T043 [US4] `keep-in-touch list` and `snooze`, in src/commands/keep_in_touch/
+- [X] T044 [US4] Binary tests for the three groups, in tests/life_events.rs, tests/reminders.rs, tests/keep_in_touch.rs
 
 ## Phase 7: User Story 5, agents and scripts (P2)
 
