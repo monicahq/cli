@@ -172,6 +172,12 @@ impl Output {
         self.stdout.write_all(text.as_bytes())
     }
 
+    /// Writes bytes the CLI generated itself, such as a completion script, unchanged. Never data
+    /// from Monica, which goes through [`Self::text`] or a table.
+    pub(crate) fn script(&mut self, script: &[u8]) -> io::Result<()> {
+        self.stdout.write_all(script)
+    }
+
     /// Sends what is buffered to stdout.
     pub(crate) fn flush(&mut self) -> io::Result<()> {
         self.stdout.flush()
