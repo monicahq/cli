@@ -70,6 +70,12 @@ impl Keychain {
     }
 
     fn entry(&self, instance: &InstanceUrl) -> Result<Entry, Error> {
+        #[cfg(test)]
+        assert!(
+            tokio::runtime::Handle::try_current().is_err(),
+            "the keychain was used inside a runtime, which the Secret Service store of Linux refuses"
+        );
+
         Entry::new_in_store(&self.store, SERVICE, &instance.origin_with_port())
             .map_err(|error| keychain_error(&error))
     }

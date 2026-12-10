@@ -30,7 +30,7 @@ pub(crate) fn run(
         Some(key) => key,
         None => ask_key()?,
     };
-    let user = block_on(sign_in(&mut context, &instance, &key))?;
+    let user = sign_in(&mut context, &instance, &key)?;
     output.confirm(&messages::signed_in(
         &super::full_name(&user),
         &instance.origin(),
@@ -41,14 +41,16 @@ pub(crate) fn run(
 }
 
 /// Asks `GET /me` with the key, then stores the key and the profile; a refused key stores nothing.
-async fn sign_in(
+fn sign_in(
     context: &mut Context,
     instance: &InstanceUrl,
     key: &SecretString,
 ) -> Result<Value, Error> {
     let client = Client::new(instance, key, context.global.verbose)?;
-    let user = without_lone_data(api::me::show(&client).await?);
+    let user = without_lone_data(block_on(async { Ok(api::me::show(&client).await?) })?);
 
+    // Outside the runtime: the Secret Service store of Linux starts its own, and tokio refuses
+    // a runtime inside another.
     context.keychain()?.store_key(instance, key)?;
     record_profile(context, instance)?;
 
@@ -165,30 +167,35 @@ mod tests {
             .with_keychain(keychain.clone())
     }
 
-    async fn monica(status: u16) -> MockServer {
-        let server = MockServer::start().await;
-        Mock::given(method("GET"))
-            .and(path("/api/v1/me"))
-            .respond_with(ResponseTemplate::new(status).set_body_json(json!({
-                "data": {"type": "user", "id": "1", "attributes": {"first_name": "Michael", "last_name": "Scott"}}
-            })))
-            .mount(&server)
-            .await;
+    fn monica(status: u16) -> MockServer {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
 
-        server
+        runtime.block_on(async {
+            let server = MockServer::start().await;
+            Mock::given(method("GET"))
+                .and(path("/api/v1/me"))
+                .respond_with(ResponseTemplate::new(status).set_body_json(json!({
+                    "data": {"type": "user", "id": "1", "attributes": {"first_name": "Michael", "last_name": "Scott"}}
+                })))
+                .mount(&server)
+                .await;
+
+            server
+        })
     }
 
-    #[tokio::test]
-    async fn it_stores_the_key_and_the_profile_once_monica_accepts_the_key() {
-        let server = monica(200).await;
+    #[test]
+    fn it_stores_the_key_and_the_profile_once_monica_accepts_the_key() {
+        let server = monica(200);
         let directory = tempfile::tempdir().unwrap();
         let keychain = Keychain::in_memory();
         let mut context = context(&directory, &keychain);
         let instance = InstanceUrl::parse(&server.uri()).unwrap();
 
-        let user = sign_in(&mut context, &instance, &SecretString::from(CANARY))
-            .await
-            .unwrap();
+        let user = sign_in(&mut context, &instance, &SecretString::from(CANARY)).unwrap();
 
         assert_eq!(super::super::full_name(&user), "Michael Scott");
         assert_eq!(
@@ -206,26 +213,24 @@ mod tests {
         );
     }
 
-    #[tokio::test]
-    async fn it_stores_nothing_when_monica_refuses_the_key() {
-        let server = monica(401).await;
+    #[test]
+    fn it_stores_nothing_when_monica_refuses_the_key() {
+        let server = monica(401);
         let directory = tempfile::tempdir().unwrap();
         let keychain = Keychain::in_memory();
         let mut context = context(&directory, &keychain);
         let instance = InstanceUrl::parse(&server.uri()).unwrap();
 
-        let error = sign_in(&mut context, &instance, &SecretString::from(CANARY))
-            .await
-            .unwrap_err();
+        let error = sign_in(&mut context, &instance, &SecretString::from(CANARY)).unwrap_err();
 
         assert_eq!(error.exit_code(), 3);
         assert!(keychain.key(&instance).unwrap().is_none());
         assert!(config::load(directory.path()).unwrap().profiles.is_empty());
     }
 
-    #[tokio::test]
-    async fn it_keeps_the_vault_of_a_profile_signed_in_again_on_the_same_instance() {
-        let server = monica(200).await;
+    #[test]
+    fn it_keeps_the_vault_of_a_profile_signed_in_again_on_the_same_instance() {
+        let server = monica(200);
         let directory = tempfile::tempdir().unwrap();
         let keychain = Keychain::in_memory();
         let instance = InstanceUrl::parse(&server.uri()).unwrap();
@@ -240,9 +245,7 @@ mod tests {
         config::save(directory.path(), &configuration).unwrap();
         let mut context = context(&directory, &keychain);
 
-        sign_in(&mut context, &instance, &SecretString::from(CANARY))
-            .await
-            .unwrap();
+        sign_in(&mut context, &instance, &SecretString::from(CANARY)).unwrap();
 
         let saved = config::load(directory.path()).unwrap();
         assert_eq!(
