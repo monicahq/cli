@@ -2,8 +2,8 @@
   "workflow": "speckit",
   "specName": "Monica CLI (MVP)",
   "branch": "2026-12-09-keep-in-touch-board",
-  "currentStep": "tasks",
-  "status": "ready-to-implement",
+  "currentStep": "implement",
+  "status": "implementing",
   "history": [
     {
       "step": "specify",
@@ -46,6 +46,14 @@
       "kind": "complete",
       "by": "extension",
       "at": "2026-12-10T15:09:22.672Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-10T16:25:03.771Z"
     }
-  ]
+  ],
+  "workingBranch": "2026-12-10-mvp-foundation"
 }

@@ -6,38 +6,38 @@
 
 - [x] T001 Amend the constitution to 2.0.0 (exit codes, vault in the configuration, no write retries, live tests, release targets), in .specify/memory/constitution.md
 - [x] T002 [P] Retry only `GET`, `--limit` and `--all` beside `--page`, not found is 5, scopes for every MVP group, in .claude/CLAUDE.md
-- [ ] T003 Add the runtime and test crates of research.md "Crates" with `default-features = false`, in Cargo.toml, and pass `cargo deny check`
-- [ ] T004 [P] Create the module tree of plan.md (`src/api`, `src/commands`, `src/config`, `src/output`, `src/error.rs`) with licence notices, in src/
+- [x] T003 Add the runtime and test crates of research.md "Crates" with `default-features = false`, in Cargo.toml, and pass `cargo deny check`
+- [x] T004 [P] Create the module tree of plan.md (`src/api`, `src/commands`, `src/config`, `src/output`, `src/error.rs`) with licence notices, in src/
 
 ## Phase 2: Foundational
 
-- [ ] T005 Confirm monicahq/monica#8182 is merged: a change made with a key is logged with source `api` and the key name, and the response carries `X-Request-Id` (G1)
+- [x] T005 Confirm monicahq/monica#8182 is merged: a change made with a key is logged with source `api` and the key name, and the response carries `X-Request-Id` (G1)
 - [x] T006 Skip `TrimStrings` for the requests that create or update a knowledge note only (web and API, matched by method and path, never by the field name `body`, which 19 controllers share), in ../monica/bootstrap/app.php, and give the MCP adapter's request its route so the same rule reaches the note tools, in ../monica/app/Mcp/Tools/MirrorsAnApiCapability.php (G2)
 - [x] T007 Prove a note body keeps its surrounding whitespace through the API, the web form and an MCP tool, and that another `body` field (a group note) is still trimmed, in ../monica/tests/Feature/Controllers/ and ../monica/tests/Unit/Mcp/ (G2)
 - [x] T008 Add the changelog entry and the API changelog note for the untrimmed note body, in ../monica/changelog/ and ../monica/resources/docs/api-changelog/ (G2)
 - [x] T009 Run the `definition-of-done` skill and open the Monica pull request for T006 to T008 (monicahq/monica#8183)
-- [ ] T010 [P] Write the error enum with its exit code mapping (research R1) and `Display` from the catalogue, in src/error.rs
-- [ ] T011 [P] Write the string catalogue, in src/output/messages.rs
-- [ ] T012 [P] Neutralise control characters and escape sequences in API values, with unit tests, in src/output/sanitize.rs
-- [ ] T013 Write the HTTP client (rustls, platform roots, no redirects, timeouts, 32 MiB cap, user agent, `GET` retries, `without_url`, `X-Request-Id` read from every response), in src/api/client.rs
-- [ ] T014 Add paging (`--page`, `--limit`, `--all` streaming per research R4) to the client, in src/api/client.rs
-- [ ] T015 Prove requests, retries (a 503 `GET` retried, a 503 write not), refusal of redirects, the status to error mapping and `X-Request-Id` in `--verbose` and 5xx errors, against `wiremock`, in src/api/client.rs tests
-- [ ] T016 [P] Write `Patch<T>` and the identifier newtypes, in src/api/types.rs
-- [ ] T017 [P] Write profile loading, URL validation, environment resolution and atomic 0600 writes, in src/config/profile.rs
-- [ ] T018 [P] Write the keychain trait with the three platform stores and the mock store, in src/config/keychain.rs
-- [ ] T019 Write the global options (`--json`, `--profile`, `--vault`, `--no-interaction`, `--quiet`, `--verbose`) and the context resolving them, in src/cli/mod.rs
-- [ ] T020 [P] Write table, record and JSON rendering (lone `data` removed, `--all` array, error document on stderr), honouring `NO_COLOR` and 80 columns, with `insta` snapshots, in src/output/
-- [ ] T021 Map errors to exit codes, handle broken pipe and Ctrl+C, in src/main.rs
+- [x] T010 [P] Write the error enum with its exit code mapping (research R1) and `Display` from the catalogue, in src/error.rs
+- [x] T011 [P] Write the string catalogue, in src/output/messages.rs
+- [x] T012 [P] Neutralise control characters and escape sequences in API values, with unit tests, in src/output/sanitize.rs
+- [x] T013 Write the HTTP client (rustls, platform roots, no redirects, timeouts, 32 MiB cap, user agent, `GET` retries, `without_url`, `X-Request-Id` read from every response), in src/api/client.rs
+- [x] T014 Add paging (`--page`, `--limit`, `--all` streaming per research R4) to the client, in src/api/client.rs
+- [x] T015 Prove requests, retries (a 503 `GET` retried, a 503 write not), refusal of redirects, the status to error mapping and `X-Request-Id` in `--verbose` and 5xx errors, against `wiremock`, in src/api/client.rs tests
+- [ ] T016 [P] Write `Patch<T>` and the identifier newtypes, in src/api/types.rs (`VaultId` written; `Patch<T>` comes with the first update command, in US2)
+- [x] T017 [P] Write profile loading, URL validation, environment resolution and atomic 0600 writes, in src/config/profile.rs
+- [x] T018 [P] Write the keychain trait with the three platform stores and the mock store, in src/config/keychain.rs
+- [x] T019 Write the global options (`--json`, `--profile`, `--vault`, `--no-interaction`, `--quiet`, `--verbose`) and the context resolving them, in src/cli/mod.rs
+- [x] T020 [P] Write table, record and JSON rendering (lone `data` removed, `--all` array, error document on stderr), honouring `NO_COLOR` and 80 columns, with `insta` snapshots, in src/output/
+- [x] T021 Map errors to exit codes, handle broken pipe and Ctrl+C, in src/main.rs
 - [ ] T022 [P] Write the `--input <file>|-` reader that refuses flags beside it, in src/cli/input.rs
 - [ ] T023 [P] Write the confirmation helper (`--yes`, refusal without a terminal), in src/cli/confirm.rs
 
 ## Phase 3: User Story 1, sign in and pick a vault (P1)
 
-- [ ] T024 [US1] `auth login` (cloud or self hosted, masked prompt, `GET /me`, keychain), in src/commands/auth/login.rs
-- [ ] T025 [P] [US1] `auth logout` and `auth status`, in src/commands/auth/
-- [ ] T026 [P] [US1] `profiles list` and `profiles switch`, in src/commands/profiles/
-- [ ] T027 [P] [US1] `vaults list`, `vaults show`, `vaults use`, with src/api/vaults.rs, in src/commands/vaults/
-- [ ] T028 [US1] Binary tests: invalid key exits 3, missing vault exits 2, profile isolation, key never in stdout or stderr, in tests/auth.rs and tests/vaults.rs
+- [x] T024 [US1] `auth login` (cloud or self hosted, masked prompt, `GET /me`, keychain), in src/commands/auth/login.rs
+- [x] T025 [P] [US1] `auth logout` and `auth status`, in src/commands/auth/
+- [x] T026 [P] [US1] `profiles list` and `profiles switch`, in src/commands/profiles/
+- [x] T027 [P] [US1] `vaults list`, `vaults show`, `vaults use`, with src/api/vaults.rs, in src/commands/vaults/
+- [x] T028 [US1] Binary tests: invalid key exits 3, missing vault exits 2, profile isolation, key never in stdout or stderr, in tests/auth.rs and tests/vaults.rs
 
 ## Phase 4: User Story 2, contacts and relationships (P1)
 
