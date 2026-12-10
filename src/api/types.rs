@@ -52,6 +52,18 @@ identifier!(
     /// A knowledge note.
     NoteId
 );
+identifier!(
+    /// A life event.
+    LifeEventId
+);
+identifier!(
+    /// A life event type of the account.
+    LifeEventTypeId
+);
+identifier!(
+    /// A reminder.
+    ReminderId
+);
 
 /// A relationship type of the account. It only travels in request bodies, never in a path.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

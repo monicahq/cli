@@ -88,6 +88,18 @@ impl Monica {
             .unwrap_or_default()
     }
 
+    /// The query of the first request Monica received, as `key=value` pairs in order.
+    pub(crate) async fn received_query(&self) -> Vec<(String, String)> {
+        self.server
+            .received_requests()
+            .await
+            .unwrap_or_default()
+            .into_iter()
+            .next()
+            .map(|request| request.url.query_pairs().into_owned().collect())
+            .unwrap_or_default()
+    }
+
     /// The process, with the canary key, this instance and this directory. The rest of the
     /// environment stays: Windows needs it to open a socket, and coverage to record the run.
     pub(crate) fn process(&self) -> std::process::Command {
