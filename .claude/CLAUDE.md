@@ -39,9 +39,10 @@ The CLI holds no business rule. Before you write a command, read the endpoint it
 - An update keeps every field it is not given and clears a field sent as `null`. Model that exactly:
   an omitted option is not serialized, a clear option serializes `null`, an empty string is never
   sent to mean "clear".
-- A list is paged and answers `{data, meta}`. Expose `--page` and `--per-page` with the API's names
-  and defaults, never a paging scheme of your own.
-- A record of another account answers not found. Map it to exit code 3, never to "forbidden".
+- A list is paged and answers `{data, meta}`. Expose `--page`, `--limit` (sent as `per_page`) and
+  `--all`, with the API's defaults, never a paging scheme of your own. A list the API answers
+  without `meta` takes none of the three.
+- A record of another account answers not found. Map it to exit code 5, never to "forbidden".
 - If the CLI needs something the API does not offer, stop and tell me. The fix goes in `monica`.
 - Test fixtures are real response bodies of the controller, copied from its feature test or the
   public reference, never invented by hand.
@@ -127,8 +128,8 @@ The CLI holds no business rule. Before you write a command, read the endpoint it
   network, the keychain or the configuration file.
 - One HTTP client per process, built on first use, with rustls, a connect timeout, a total timeout
   and `User-Agent: monica-cli/<version>`. Every request carries `Accept: application/json`.
-- Retry only idempotent requests (`GET`, `PUT`, `DELETE`), only on 429, 502, 503 and 504, at most
-  three times, honouring `Retry-After`. Never retry a `POST`.
+- Retry only `GET`, only on 429, 502, 503 and 504, at most three times, honouring `Retry-After`.
+  Never retry a write (`POST`, `PUT`, `DELETE`): the API has no idempotency key.
 - The async runtime is `tokio` with `flavor = "current_thread"`. Enable only the features used.
 - Write output through one locked, buffered stdout. A broken pipe (`monica contacts list | head`)
   ends the process quietly with exit code 0, never with an error or a panic.
@@ -172,7 +173,7 @@ the rule wins and you tell me what it cost.
   Never `format!`, `Display`, clone into a `String`, or serialize the key.
 - Read from a prompt that does not echo, or from `MONICA_API_KEY`. There is no `--api-key` flag and
   there will never be one: arguments end up in shell history and in `ps`.
-- Stored with `keyring`, under the origin of the instance (`https://host:port`), not under the
+- Stored with `keyring-core` and the platform store crates, under the origin of the instance (`https://host:port`), not under the
   profile name alone. Changing a profile's URL therefore never sends the old key to the new host.
 - No file backed keychain, no fallback. When the platform keychain is unavailable, fail and point at
   `MONICA_API_KEY`.
@@ -194,8 +195,9 @@ the rule wins and you tell me what it cost.
 
 - Nothing from a response is written anywhere except stdout, or a file the user named. No cache, no
   temporary file left behind, no history.
-- `--verbose` prints method, path, status and duration. Never a body, a header value, or a query
-  string value (search terms are personal data).
+- `--verbose` prints method, path, status, duration and the `X-Request-Id` the API returns, which
+  names the request in Monica's integration activity. Never a body, another header value, or a
+  query string value (search terms are personal data).
 - The panic hook prints a fixed sentence and the source location, never the payload, which may
   carry data.
 - A file the user asks for: `tempfile::NamedTempFile::new_in` the target's directory (owner only by
@@ -302,7 +304,7 @@ and match the API's field names (`--first-name` for `first_name`).
   | Scope | Area |
   | --- | --- |
   | `auth` | Signing in, profiles, the keychain |
-  | `vaults`, `contacts`, `templates`, `reminders`, `locations`, `possessions` | Commands for that resource |
+  | `vaults`, `contacts`, `relationships`, `knowledge`, `life-events`, `reminders`, `keep-in-touch`, `templates`, `locations`, `possessions` | Commands for that resource |
   | `api` | The HTTP client and the API types |
   | `output` | Human and JSON rendering, tables, colour, exit codes |
   | `config` | The configuration file and directories |

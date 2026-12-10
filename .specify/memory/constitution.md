@@ -1,3 +1,14 @@
+<!--
+Sync Impact Report
+Version change: 1.2.0 -> 2.0.0
+Rationale: aligned with the MVP brief (specs/001-monica-cli). The meaning of the exit codes changes,
+so MAJOR.
+
+Modified: IV (opt in live tests), V (nine exit codes, --no-interaction, --all output), VI (null in --input
+clears, writes never retried), VII (configuration holds default vault identifiers, --verbose shows the request identifier), Technology
+(keyring-core and platform stores; five release targets, Homebrew, completions).
+Added: none. Removed: none.
+-->
 # Monica CLI Constitution
 
 ## Core Principles
@@ -44,8 +55,10 @@ pass before merge. Each layer is tested once, where it owns the rule:
 | Command | Arguments to request, result to output, exit code | `assert_cmd` on the built binary |
 | Output | Human and JSON rendering | `insta` snapshots |
 
-Tests never reach a real Monica instance or the network. Test data uses The Office (US). Tests carry
-no comments; their names, in snake_case, carry the intent.
+The suite never reaches a real Monica instance or the network. Checking the CLI against a real
+instance is a separate, opt in run: tests marked `#[ignore]` under `tests/live/`, run by hand
+with `MONICA_LIVE_URL` and `MONICA_API_KEY` set, never in CI and never by default. Test data uses
+The Office (US). Tests carry no comments; their names, in snake_case, carry the intent.
 
 Rationale: the binary's behaviour is its contract with scripts, and a snapshot is the cheapest
 durable statement of what a user sees.
@@ -55,10 +68,14 @@ durable statement of what a user sees.
 - Data goes to stdout, diagnostics and prompts to stderr.
 - Every command that prints data accepts `--json`, which prints the API body unchanged apart from
   removing a lone `data` wrapper. The JSON shape is the API's, so it is versioned with the API.
-- Exit codes are fixed and documented: `0` success, `1` failure, `2` usage error, `3` not found,
-  `4` refused by the API (401, 403, 422), `5` network or server error.
-- When stdout is not a terminal, nothing is interactive: no prompt, no spinner, no colour, no pager.
-  A command that would need to ask fails with exit code `2` and names the flag that answers it.
+  With `--all`, it prints one JSON array of the records, written as the pages arrive.
+- Exit codes are fixed and documented: `0` success, `1` unexpected error, `2` invalid command or
+  arguments, `3` authentication failure (401), `4` permission denied (403), `5` not found (404),
+  `6` validation failure (422), `7` network or server failure (5xx, timeout, redirect), `8` rate
+  limit reached (429).
+- When stdout is not a terminal, or `--no-interaction` is given, nothing is interactive: no
+  prompt, no spinner, no colour, no pager. A command that would need to ask fails with exit code
+  `2` and names the flag that answers it.
 - `NO_COLOR` and `--no-color` are honoured. Colour never carries information on its own.
 - A record printed for a person shows its `links.web` address, never `links.self`.
 
@@ -70,7 +87,9 @@ between a terminal and a pipe without being asked breaks somebody's automation.
 A command that deletes, empties or overwrites MUST name what it is about to destroy and ask before
 it does. `--yes` answers the question in advance and is the only way to run it non interactively.
 An update sends only what the user gave: an omitted option leaves the field as it is, and clearing
-a field takes an explicit option (`--clear-description`), never an empty string.
+a field takes an explicit option (`--clear-description`) or `null` in a `--input` document, never
+an empty string. A write is never retried automatically, because the API offers no idempotency
+key.
 
 Every string shown to a person lives in one catalogue, never hardcoded at the point of use. English
 is the source language and ships first. The CLI is then translated into every locale Monica
@@ -99,12 +118,13 @@ principle disagree, security wins.
   the key cannot be carried to another host. The CLI talks to the configured instance and to no
   other host: no telemetry, no crash report, no update check, no analytics.
 - **Personal data at rest.** The CLI stores no personal data: no cache, no history, no offline
-  copy. The configuration holds an instance URL and a profile name, nothing else. A file the user
+  copy. The configuration holds profile names, instance URLs and default vault
+  identifiers, nothing else. A file the user
   asks for (an export) is created with owner only permissions, written atomically, and never
   overwrites an existing file without `--force`.
 - **Personal data in diagnostics.** No request body, response body, query string value or record
   field is ever written to a diagnostic, including under `--verbose`, which shows method, path,
-  status and duration only.
+  status, duration and the request identifier the API returns (`X-Request-Id`) only.
 - **Untrusted output.** Every value from the API is data, never markup or a command. Control
   characters and terminal escape sequences in it are neutralised before it reaches a terminal. Data
   is never passed to a shell, and a link is opened only if it is an HTTPS URL of the configured
@@ -176,7 +196,8 @@ Rationale: a specification nobody finishes reading governs nothing.
 - One package producing one binary, `monica`, with a library target so tests reach the code.
   A workspace is an amendment.
 - Crates: `clap` (derive) for arguments, `reqwest` with `rustls` for HTTP, `serde` for JSON,
-  `thiserror` for errors, `keyring` for the key, `tokio` only if `reqwest` needs it. A new direct
+  `thiserror` for errors, `keyring-core` with the platform store crates for the key, `tokio`
+  only if `reqwest` needs it. A new direct
   dependency is justified in the pull request that adds it.
 - The layout is fixed. New code goes into an existing folder; a new one is an amendment.
   - `src/main.rs`: parse, dispatch, map the error to an exit code. Nothing else.
@@ -186,7 +207,8 @@ Rationale: a specification nobody finishes reading governs nothing.
   - `tests/`: integration tests on the binary, with recorded API bodies in `tests/fixtures/`.
   - `specs/`: Spec Kit features. It holds no code.
 - The CLI MUST build and pass its suite on macOS, Linux and Windows.
-- Releases are built by CI for those three platforms from a version tag, with checksums. The
+- Releases are built by CI from a version tag for macOS arm64 and x86_64, Linux arm64 and x86_64
+  and Windows x86_64, with checksums, a Homebrew formula and Bash, Zsh and Fish completions. The
   version follows semantic versioning, and a change to a flag, an exit code or the JSON shape is
   a breaking change.
 
@@ -230,4 +252,4 @@ expanded guidance, PATCH for wording that changes no obligation.
 Compliance is reviewed at pull request time. A reviewer MUST be able to name the command module,
 its tests, and the API endpoint it calls.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 2.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
